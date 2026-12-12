@@ -1,0 +1,6 @@
+node_modules
+dist
+dist-ssr
+.superpowers
+.taste-skill
+.DS_Store
