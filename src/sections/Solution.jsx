@@ -13,11 +13,11 @@ export default function Solution() {
     <section id="solution" aria-labelledby="solution-title" className="bg-primary py-24 text-ground md:py-36">
       <div className="wrap grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div ref={frame} className="order-2 aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] lg:order-1 lg:aspect-[4/5]">
-          <Img name="hands-soil" sizes="(min-width: 1024px) 45vw, 100vw" className="h-full w-full object-cover" />
+          <Img name="hands-soil" sizes="(min-width: 1024px) 84vw, 113vw" className="h-full w-full object-cover" />
         </div>
         <div className="order-1 lg:order-2">
           <SectionHeading id="solution-title" eyebrow={t(s.eyebrow)} title={t(s.heading)} light />
-          <p className="mt-7 text-lg leading-relaxed text-ground/85">{t(s.body)}</p>
+          <p className="mt-7 text-lg leading-relaxed text-ground">{t(s.body)}</p>
           <ul className="mt-8 space-y-3">
             {s.points.map((pt, i) => (
               <li key={i} className="flex items-center gap-3 text-lg">

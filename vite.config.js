@@ -8,6 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.js'],
     include: ['src/**/*.test.{js,jsx}', 'scripts/**/*.test.js'],
+    // Build-output checks need a fresh dist/: run them with npm run test:build.
+    exclude: process.env.TEST_BUILD ? [] : ['scripts/__tests__/built-html.test.js', '**/node_modules/**'],
     css: false,
   },
 });

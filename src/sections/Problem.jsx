@@ -18,23 +18,23 @@ export default function Problem() {
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">{t(p.body)}</p>
         </div>
         <div ref={frame} className="aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] lg:aspect-[4/5]">
-          <Img name="dry-terraces" sizes="(min-width: 1024px) 40vw, 100vw" className="h-full w-full object-cover" />
+          <Img name="dry-terraces" sizes="(min-width: 1024px) 75vw, 188vw" className="h-full w-full object-cover" />
         </div>
       </div>
       {stats.length > 0 && (
-        <dl className="wrap mt-20 grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-line sm:grid-cols-3">
+        <div className="wrap mt-20"><ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-line sm:grid-cols-3">
           {stats.map((s, i) => (
-            <div key={i} data-testid="stat" className="flex flex-col bg-surface p-8 md:p-10">
-              <dd className="order-1 font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-none font-bold text-primary">
+            <li key={i} data-testid="stat" className="flex flex-col bg-surface p-8 md:p-10">
+              <p className="font-display text-[clamp(1.9rem,4.4vw,3.5rem)] leading-none font-bold text-primary">
                 <Counter value={s.value} suffix={s.suffix} lang={lang} />
-              </dd>
-              <dt className="order-2 mt-4 text-base text-ink">{t(s.label)}</dt>
-              <a href={s.source} target="_blank" rel="noopener noreferrer" className="order-3 mt-2 inline-flex min-h-11 items-center text-sm text-soil underline underline-offset-4 hover:text-primary">
+              </p>
+              <p className="mt-4 text-base text-ink">{t(s.label)}</p>
+              <a href={s.source} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm text-soil underline underline-offset-4 hover:text-primary">
                 {t(p.sourceLabel)}
               </a>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul></div>
       )}
     </section>
   );

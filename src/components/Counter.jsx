@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../motion/prefersReducedMotion.js';
+import { formatNumber } from '../i18n/formatNumber.js';
 
 /** Counts up once when visible. Renders the final number on the server and under reduced motion. */
 export default function Counter({ value, suffix = '', lang = 'en', duration = 1600 }) {
-  const fmt = new Intl.NumberFormat(lang === 'ne' ? 'ne-NP' : 'en-US');
   const [n, setN] = useState(value);
   const ref = useRef(null);
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function Counter({ value, suffix = '', lang = 'en', duration = 16
   }, [value, duration]);
   return (
     <span ref={ref} className="tabular-nums">
-      {fmt.format(n)}
+      {formatNumber(n, lang)}
       {suffix}
     </span>
   );

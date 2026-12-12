@@ -4,14 +4,16 @@ import { afterEach } from 'vitest';
 
 afterEach(() => cleanup());
 
+// Build-output tests (npm run test:build) run in plain Node, so every DOM shim below is guarded.
+
 // jsdom lacks these browser APIs; components feature-detect them.
-if (!window.matchMedia) {
+if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = (q) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
 }
-if (!window.IntersectionObserver) {
+if (typeof window !== 'undefined' && !window.IntersectionObserver) {
   window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
 }
-if (!window.scrollTo) window.scrollTo = () => {};
-if (!window.ResizeObserver) {
+if (typeof window !== 'undefined' && !window.scrollTo) window.scrollTo = () => {};
+if (typeof window !== 'undefined' && !window.ResizeObserver) {
   window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 }

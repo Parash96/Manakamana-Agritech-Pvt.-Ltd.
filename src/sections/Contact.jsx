@@ -136,7 +136,7 @@ export default function Contact({ navigate = (url) => { window.location.href = u
               </div>
               <div>
                 <dt className="text-sm font-semibold tracking-wide text-soil uppercase">{t(s.labels.email)}</dt>
-                <dd><a href={`mailto:${c.email}`} className={`${linkCls} break-all`}><Mail className="h-5 w-5 shrink-0" aria-hidden="true" />{c.email}</a></dd>
+                <dd><a href={`mailto:${c.email}`} className={linkCls}><Mail className="h-5 w-5 shrink-0" aria-hidden="true" /><span>{c.email.split("@")[0]}<wbr />@{c.email.split("@")[1]}</span></a></dd>
               </div>
             </dl>
             <div className="mt-8 aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line">

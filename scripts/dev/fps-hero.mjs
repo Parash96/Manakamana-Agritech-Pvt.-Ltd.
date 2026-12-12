@@ -10,7 +10,12 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage();
 await page.setViewport({ width: +w, height: +h });
 await page.goto(url, { waitUntil: 'networkidle0' });
+await new Promise((r) => setTimeout(r, 500));
+// WebGL starts on first interaction (Hero.jsx): wiggle the mouse, then wait for the canvas.
+await page.mouse.move(200, 200); await page.mouse.move(260, 240);
+await page.waitForSelector('#home canvas', { timeout: 10000 });
 await new Promise((r) => setTimeout(r, 1500));
+console.log('water:', await page.$eval('#home', (el) => el.dataset.water + ' / ' + el.dataset.heroMode));
 const cdp = await page.createCDPSession();
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: +thr });
 const res = await page.evaluate(async (dist) => {

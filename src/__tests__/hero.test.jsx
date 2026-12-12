@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import { I18nProvider } from '../i18n/I18nProvider.jsx';
 import Hero from '../components/Hero.jsx';
 
@@ -23,4 +23,23 @@ test('animated hero keeps the headline in the DOM and offers Skip intro', () => 
 test('nepali hero', () => {
   renderHero('static', 'ne');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('माटोलाई पोषण दिऔँ');
+});
+
+test('prerendered (pending) hero looks like the water intro but mounts no canvas yet', () => {
+  const { container } = renderHero('pending');
+  expect(container.querySelector('#home')).toHaveAttribute('data-hero-mode', 'pending');
+  expect(container.querySelector('canvas')).toBeNull();
+  expect(screen.getByRole('img', { name: 'Shree Manakamana Agritech Pvt. Ltd.' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+});
+
+test('animated hero waits for the first interaction before starting WebGL', async () => {
+  const { container } = renderHero('full');
+  const home = container.querySelector('#home');
+  expect(home).toHaveAttribute('data-water', 'waiting');
+  // At rest it already shows still water + the emblem (CSS), so nothing looks missing.
+  expect(home.className).toContain('hero-water');
+  expect(screen.getByRole('img', { name: 'Shree Manakamana Agritech Pvt. Ltd.' })).toBeInTheDocument();
+  await act(async () => { window.dispatchEvent(new Event('pointermove')); });
+  expect(home).toHaveAttribute('data-water', 'on');
 });

@@ -13,7 +13,7 @@
   --color-ground: #F4EDE6;
   --color-surface: #FBF8F4;
   --color-ink: #1A2A1E;
-  --color-muted: #4A5A4E;
+  --color-muted: #3B4A3F;
   --color-line: #E3D8CC;
   --color-primary: #1E4D2B;
   --color-primary-dark: #143820;
@@ -38,7 +38,9 @@
   body { font-family: var(--font-body); font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); line-height: 1.6; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-display); line-height: 1.04; letter-spacing: -0.005em; word-spacing: 0.08em; text-wrap: balance; }
   html:lang(ne) h1, html:lang(ne) h2, html:lang(ne) h3 { font-family: var(--font-ne); line-height: 1.25; letter-spacing: 0; }
-  :focus-visible { outline: 3px solid var(--color-leaf); outline-offset: 3px; border-radius: 6px; }
+  /* Focus: dark green on light grounds, light leaf on dark ones (both 3:1+) */
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; }
+  :is(.bg-primary, .bg-primary-dark, .bg-soil, #cta, .modal-root, .menu-panel) :focus-visible { outline-color: var(--color-leaf-light); }
   img { max-width: 100%; height: auto; }
 }
 
@@ -145,3 +147,13 @@ html.lenis, html.lenis body { height: auto; }
   .product-card, .product-img, .gallery-img, .modal-backdrop, .modal-panel { transition: none; animation: none; }
   .product-card:hover, .product-card:hover .product-img, .gallery-item:hover .gallery-img { transform: none; }
 }
+
+/* Still water: the WebGL shader's first frame (shallow #CCE8DB at top → deep #6EAE9E at bottom),
+   shown before WebGL starts and on the prerendered page. */
+.hero-water { background: linear-gradient(180deg, #C9DCD1 0%, #A7C9BC 30%, #89B7AA 55%, #669E90 80%, #599083 100%); }
+/* Hand-off: the canvas fades in over the CSS water; the HTML emblem stays until the
+   shader's emblem is fully visible, then steps out (same position, so no double image). */
+.water-canvas { opacity: 0; transition: opacity .9s var(--ease-out-soft); }
+[data-canvas-ready] .water-canvas { opacity: 1; }
+[data-hero-emblem] { transition: opacity 0s linear .9s; }
+

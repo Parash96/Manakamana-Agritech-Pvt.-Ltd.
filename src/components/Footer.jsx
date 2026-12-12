@@ -1,6 +1,5 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import site from '../config/site.config.js';
-import credits from '../assets/photo-credits.json';
 import { useLang } from '../i18n/I18nProvider.jsx';
 import Emblem from './Emblem.jsx';
 import { FacebookIcon, WhatsAppIcon } from './BrandIcons.jsx';
@@ -42,21 +41,13 @@ export default function Footer() {
             <li className="flex min-h-11 items-center gap-2 text-ground/80"><MapPin className="h-5 w-5 shrink-0" aria-hidden="true" /> {t(c.address)}</li>
             <li><a href={c.phoneHref} className={linkCls}><Phone className="h-5 w-5" aria-hidden="true" />{c.phone}</a></li>
             <li><a href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener noreferrer" className={linkCls}><WhatsAppIcon className="h-5 w-5" />WhatsApp</a></li>
-            <li><a href={`mailto:${c.email}`} className={`${linkCls} break-all`}><Mail className="h-5 w-5 shrink-0" aria-hidden="true" />{c.email}</a></li>
+            <li><a href={`mailto:${c.email}`} className={linkCls}><Mail className="h-5 w-5 shrink-0" aria-hidden="true" /><span>{c.email.split("@")[0]}<wbr />@{c.email.split("@")[1]}</span></a></li>
           </ul>
         </div>
       </div>
       <div className="wrap mt-16 flex flex-col gap-3 border-t border-white/15 pt-8 text-sm text-ground/65 md:flex-row md:items-start md:justify-between">
         <p>{t(f.copyright)}</p>
-        <p className="max-w-2xl md:text-right">
-          {t(f.photoCredits)}{' '}
-          {credits.map((cr, i) => (
-            <span key={cr.name}>
-              <a href={cr.page} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">{cr.by}</a>{' '}
-              (<a href={cr.licenceUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">{cr.licence}</a>){i < credits.length - 1 ? ', ' : '.'}
-            </span>
-          ))}
-        </p>
+        <a href="/credits.html" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t(f.photoCredits)}</a>
       </div>
     </footer>
   );

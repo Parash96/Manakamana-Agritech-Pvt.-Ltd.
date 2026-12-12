@@ -25,10 +25,10 @@ export default function About() {
         </div>
         <div className="mt-16 grid gap-5 md:grid-cols-2">
           {[[a.mission, Target], [a.vision, Eye]].map(([item, Icon]) => (
-            <div key={item.title.en} className="rounded-[var(--radius-card)] bg-soil p-8 text-ground md:p-10">
+            <div key={item.title.en} className="rounded-[var(--radius-card)] bg-[#5A3D26] p-8 text-ground md:p-10">
               <Icon className="h-8 w-8 text-leaf-light" aria-hidden="true" />
               <h3 className="mt-5 text-3xl font-semibold">{t(item.title)}</h3>
-              <p className="mt-3 text-lg text-ground/85">{t(item.text)}</p>
+              <p className="mt-3 text-lg text-ground">{t(item.text)}</p>
             </div>
           ))}
         </div>

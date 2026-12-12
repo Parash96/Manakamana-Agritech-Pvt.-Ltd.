@@ -16,16 +16,20 @@ const WaterCanvas = lazy(() => import('../hero/WaterCanvas.jsx'));
  * DOM so crawlers, screen readers and the first paint get real content; the
  * canvas only enhances it.
  *
- * initialMode: 'static' | 'lite' | 'full' (tests / prerender pass it; the
- * browser detects it on mount).
+ * initialMode: 'static' | 'lite' | 'full' | 'pending'. The prerendered page is
+ * 'pending' (looks like the water intro, no canvas yet); the browser then picks
+ * 'full', 'lite' or 'static' on mount, so there is no soil-to-water flash.
  */
 export default function Hero({ initialMode }) {
   const { t } = useLang();
   const h = site.hero;
-  // Prerender and first client render agree on 'static' unless told otherwise,
-  // then the browser upgrades after hydration.
-  const [mode, setMode] = useState(initialMode ?? 'static');
+  // Prerender and first client render agree on 'pending'; the browser decides after hydration.
+  const [mode, setMode] = useState(initialMode ?? 'pending');
   const [canvasReady, setCanvasReady] = useState(false);
+  // WebGL starts on the visitor's first sign of life (move, touch, key, wheel, scroll).
+  // Until then the hero shows still water in CSS, identical to the shader's first frame,
+  // so the page is interactive immediately and no GPU work happens for bots.
+  const [armed, setArmed] = useState(false);
 
   const sectionRef = useRef(null);
   const emblemRef = useRef(null);
@@ -40,6 +44,19 @@ export default function Hero({ initialMode }) {
   }, [initialMode]);
 
   const animated = mode !== 'static';
+  const canvasOn = (mode === 'full' || mode === 'lite') && armed;
+
+  useEffect(() => {
+    if (mode !== 'full' && mode !== 'lite') return undefined;
+    if (window.scrollY > 0) {
+      setArmed(true);
+      return undefined;
+    }
+    const EVENTS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
+    const arm = () => setArmed(true);
+    EVENTS.forEach((e) => window.addEventListener(e, arm, { once: true, passive: true }));
+    return () => EVENTS.forEach((e) => window.removeEventListener(e, arm));
+  }, [mode]);
 
   // Scroll progress → DOM layers (canvas handles the water itself).
   const onProgress = useCallback((progress) => {
@@ -68,12 +85,14 @@ export default function Hero({ initialMode }) {
       id="home"
       ref={sectionRef}
       data-hero-mode={mode}
+      data-water={animated ? (canvasOn ? 'on' : 'waiting') : 'off'}
+      data-canvas-ready={canvasReady ? 'true' : undefined}
       aria-labelledby="hero-title"
       className={`relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden ${
-        animated ? 'bg-[#CFE6DC]' : 'hero-soil text-ground'
+        animated ? 'hero-water' : 'hero-soil text-ground'
       }`}
     >
-      {animated && (
+      {canvasOn && (
         <Suspense fallback={null}>
           <WaterCanvas
             mode={mode}
@@ -92,7 +111,7 @@ export default function Hero({ initialMode }) {
       {/* Intro layer: the emblem above the water + kicker + skip link. */}
       {animated && (
         <div ref={introRef} className="wrap relative z-10 flex flex-col items-center pt-16 text-center">
-          <div ref={emblemRef} className="aspect-square w-[min(62vw,24rem)]" style={{ opacity: canvasReady ? 0 : 1 }}>
+          <div ref={emblemRef} className="aspect-square w-[min(62vw,24rem)]" style={{ opacity: canvasReady ? 0 : 1 }} data-hero-emblem>
             <Emblem className="h-full w-full" />
           </div>
           <p className="mt-4 text-sm font-medium tracking-wide text-primary uppercase">{t(h.kicker)}</p>

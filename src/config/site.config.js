@@ -341,7 +341,8 @@ const gallery = {
   close: { en: 'Close', ne: 'बन्द गर्नुहोस्' },
   prev: { en: 'Previous image', ne: 'अघिल्लो तस्बिर' },
   next: { en: 'Next image', ne: 'अर्को तस्बिर' },
-  items: ['site-aerial', 'paddy-terraces', 'bone-meal-2', 'farmer-field', 'pack-phosphate', 'vegetable-farm', 'earthworm', 'compost'],
+  // Photos not used elsewhere on the page (the aerial, packshot and compost already appear above).
+  items: ['paddy-terraces', 'bone-meal-2', 'farmer-field', 'vegetable-farm', 'earthworm'],
 };
 
 // ---------------------------------------------------------------------------
@@ -412,7 +413,7 @@ const footer = {
   contactTitle: { en: 'Contact', ne: 'सम्पर्क' },
   follow: { en: 'Follow us on Facebook', ne: 'फेसबुकमा फलो गर्नुहोस्' },
   copyright: { en: '© 2026 Manakamana Agritech Pvt. Ltd.', ne: '© २०२६ मनकामना एग्रीटेक प्रा. लि.' },
-  photoCredits: { en: 'Some photos via Wikimedia Commons:', ne: 'केही तस्बिर Wikimedia Commons बाट:' },
+  photoCredits: { en: 'Photo credits (Wikimedia Commons)', ne: 'तस्बिर श्रेय (Wikimedia Commons)' },
   backToTop: { en: 'Back to top', ne: 'माथि जानुहोस्' },
 };
 

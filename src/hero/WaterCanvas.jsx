@@ -79,5 +79,5 @@ export default function WaterCanvas({ mode, sectionRef, emblemRef, onProgress, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="water-canvas absolute inset-0 -z-10 h-full w-full" />;
 }
