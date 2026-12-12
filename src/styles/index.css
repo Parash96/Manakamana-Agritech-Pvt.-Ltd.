@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+/* ---------- Self-hosted fonts ---------- */
+@font-face { font-family: 'Clash Display'; src: url('/fonts/clash-display-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Clash Display'; src: url('/fonts/clash-display-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/inter-var-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Mukta'; src: url('/fonts/mukta-400-devanagari.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: 'Mukta'; src: url('/fonts/mukta-600-devanagari.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: 'Mukta'; src: url('/fonts/mukta-700-devanagari.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+
+/* ---------- Brand tokens (spec §6.1) ---------- */
+@theme {
+  --color-ground: #F4EDE6;
+  --color-surface: #FBF8F4;
+  --color-ink: #1A2A1E;
+  --color-muted: #4A5A4E;
+  --color-line: #E3D8CC;
+  --color-primary: #1E4D2B;
+  --color-primary-dark: #143820;
+  --color-soil: #6B4A2F;
+  --color-leaf: #6DBE45;
+  --color-leaf-light: #8ED06A;
+  --color-on-leaf: #10301A;
+  --color-emblem: #F26A21;
+
+  --font-display: 'Clash Display', 'Mukta', system-ui, sans-serif;
+  --font-body: 'Inter', 'Mukta', system-ui, sans-serif;
+  --font-ne: 'Mukta', 'Inter', system-ui, sans-serif;
+
+  --radius-card: 1.5rem;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html { background: var(--color-ground); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  html:lang(ne) body { font-family: var(--font-ne); }
+  body { font-family: var(--font-body); font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+  html:lang(ne) h1, html:lang(ne) h2, html:lang(ne) h3 { font-family: var(--font-ne); line-height: 1.25; letter-spacing: 0; }
+  :focus-visible { outline: 3px solid var(--color-leaf); outline-offset: 3px; border-radius: 6px; }
+  img { max-width: 100%; height: auto; }
+}
+
+/* Container with equal left/right edges (taste skill: one .wrap) */
+@utility wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
