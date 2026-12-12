@@ -12,6 +12,9 @@ import Solution from './sections/Solution.jsx';
 import Features from './sections/Features.jsx';
 import About from './sections/About.jsx';
 import WhyOrganic from './sections/WhyOrganic.jsx';
+import Products from './sections/Products.jsx';
+import Gallery from './sections/Gallery.jsx';
+import Contact from './sections/Contact.jsx';
 import Testimonials from './sections/Testimonials.jsx';
 import FinalCta from './sections/FinalCta.jsx';
 import ChatWidget from './chat/ChatWidget.jsx';
@@ -29,10 +32,13 @@ export default function App({ lang = typeof window !== 'undefined' ? langFromPat
         <Problem />
         <Solution />
         <Features />
+        <Products />
         <About />
         <WhyOrganic />
+        <Gallery />
         <Testimonials />
         <FinalCta />
+        <Contact />
       </main>
       <Footer />
       <ChatWidget />

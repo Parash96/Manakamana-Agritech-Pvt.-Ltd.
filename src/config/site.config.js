@@ -165,6 +165,7 @@ const products = [
   {
     id: 'phosphate',
     image: 'pack-phosphate',
+    imageFit: 'contain', // packshot: show the whole bag
     name: { en: 'Organic Phosphate Fertilizer', ne: 'अर्गानिक फस्फेट मल' },
     brandName: { en: 'Manakamana Agri Mal Phosphorus', ne: 'मनकामना एग्रीमल फस्फोरस' },
     short: { en: 'Natural phosphorus for strong roots, flowering and fruiting.', ne: 'बलियो जरा, फूल र फलका लागि प्राकृतिक फस्फोरस।' },

@@ -130,3 +130,18 @@ html.lenis, html.lenis body { height: auto; }
 .feature-card { transition: transform .35s var(--ease-out-soft), box-shadow .35s; }
 .feature-card:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -28px rgb(20 40 25 / .45); }
 @media (prefers-reduced-motion: reduce) { .feature-card, .feature-card:hover { transition: none; transform: none; } }
+
+/* ---------- Product cards & gallery: lift + photo zoom inside its frame ---------- */
+.product-card { transition: transform .4s var(--ease-out-soft), box-shadow .4s; }
+.product-card:hover { transform: translateY(-2px); box-shadow: 0 26px 50px -32px rgb(20 40 25 / .5); }
+.product-img, .gallery-img { transition: transform .8s var(--ease-out-soft); }
+.product-card:hover .product-img, .gallery-item:hover .gallery-img, .gallery-item:focus-visible .gallery-img { transform: scale(1.03); }
+
+/* ---------- Modals ---------- */
+.modal-backdrop { animation: fade-in .3s ease; }
+.modal-panel { animation: modal-in .45s var(--ease-out-soft); }
+@keyframes modal-in { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .product-card, .product-img, .gallery-img, .modal-backdrop, .modal-panel { transition: none; animation: none; }
+  .product-card:hover, .product-card:hover .product-img, .gallery-item:hover .gallery-img { transform: none; }
+}
