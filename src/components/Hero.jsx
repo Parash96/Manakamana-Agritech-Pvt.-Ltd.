@@ -32,6 +32,7 @@ export default function Hero({ initialMode }) {
   const introRef = useRef(null);
   const finalRef = useRef(null);
   const rootsRef = useRef(null);
+  const barRef = useRef(null);
 
   useEffect(() => {
     if (initialMode) return;
@@ -50,6 +51,11 @@ export default function Hero({ initialMode }) {
       finalRef.current.style.visibility = p.headline > 0 ? 'visible' : 'hidden';
     }
     rootsRef.current?.setProgress(p.soil);
+    if (barRef.current) {
+      const barOpacity = 1 - p.soil * 2;
+      barRef.current.style.opacity = String(Math.max(0, barOpacity));
+      barRef.current.style.visibility = barOpacity > 0 ? 'visible' : 'hidden';
+    }
   }, []);
 
   const onFallback = useCallback(() => {
@@ -109,7 +115,7 @@ export default function Hero({ initialMode }) {
       </div>
 
       {animated && (
-        <div className="absolute inset-x-0 bottom-6 z-30 flex items-center justify-between wrap text-sm text-primary">
+        <div ref={barRef} className="absolute inset-x-0 bottom-6 z-30 flex items-center justify-between wrap text-sm text-primary">
           <span className="flex items-center gap-2" aria-hidden="true">
             <ArrowDown className="h-4 w-4 animate-bounce motion-reduce:animate-none" /> {t(h.scrollCue)}
           </span>
