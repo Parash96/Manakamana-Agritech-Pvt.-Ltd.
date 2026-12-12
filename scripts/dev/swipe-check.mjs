@@ -35,7 +35,7 @@ const snap = () => p.evaluate(() => {
 const t0 = Date.now();
 await stroke();
 console.log('after the stroke (' + (Date.now() - t0) + ' ms):', JSON.stringify(await snap()));
-await new Promise((r) => setTimeout(r, 3500));
+await new Promise((r) => setTimeout(r, 4800));
 console.log('after it settles:', JSON.stringify(await snap()));
 await stroke();
 await new Promise((r) => setTimeout(r, 1500));

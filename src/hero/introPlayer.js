@@ -33,8 +33,9 @@ export function isForwardIntent(e, touchStartY = null) {
   }
 }
 
-// Gentle start and landing; the phase boundaries in phases.js still apply.
-const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
+// Linear in time: phases.js lays the timeline out in milliseconds (the fall
+// eases itself in the shader; the headline fades over its own segment).
+const ease = (t) => t;
 
 export function createIntroPlayer({
   duration,

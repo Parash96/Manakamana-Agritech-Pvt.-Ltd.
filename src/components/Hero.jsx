@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
 import { detectHeroMode } from '../hero/capabilities.js';
-import { phaseAt } from '../hero/phases.js';
+import { phaseAt, INTRO_MS } from '../hero/phases.js';
 import { createIntroPlayer, isForwardIntent } from '../hero/introPlayer.js';
 import Emblem from './Emblem.jsx';
 import Roots from '../hero/Roots.jsx';
@@ -78,7 +78,7 @@ export default function Hero({ initialMode }) {
       // Opacity only: the h1 and CTA stay in the accessibility tree at every scroll position.
       finalRef.current.style.pointerEvents = p.headline > 0.5 ? 'auto' : 'none';
     }
-    rootsRef.current?.setProgress(p.soil);
+    rootsRef.current?.setProgress(p.roots);
     if (barRef.current) {
       const barOpacity = 1 - p.soil * 2;
       barRef.current.style.opacity = String(Math.max(0, barOpacity));
@@ -103,7 +103,7 @@ export default function Hero({ initialMode }) {
   useEffect(() => {
     if (mode !== 'full' && mode !== 'lite') return undefined;
     const player = createIntroPlayer({
-      duration: mode === 'full' ? 4200 : 3600,
+      duration: mode === 'full' ? INTRO_MS : Math.round(INTRO_MS * 0.86),
       onProgress: applyProgress,
       onDone: () => {
         setIntro('done');
