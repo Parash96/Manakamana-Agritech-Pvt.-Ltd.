@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function useLenis() {
   useEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -80 }, autoRaf: false });
+    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -80 }, autoRaf: false, allowNestedScroll: true });
     lenis.on('scroll', ScrollTrigger.update);
     const raf = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);

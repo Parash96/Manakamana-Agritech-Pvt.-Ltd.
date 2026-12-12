@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
 import { detectHeroMode } from '../hero/capabilities.js';
@@ -65,7 +66,8 @@ export default function Hero({ initialMode }) {
     if (finalRef.current) {
       finalRef.current.style.opacity = String(p.headline);
       finalRef.current.style.transform = `translateY(${(1 - p.headline) * 28}px)`;
-      finalRef.current.style.visibility = p.headline > 0 ? 'visible' : 'hidden';
+      // Opacity only: the h1 and CTA stay in the accessibility tree at every scroll position.
+      finalRef.current.style.pointerEvents = p.headline > 0.5 ? 'auto' : 'none';
     }
     rootsRef.current?.setProgress(p.soil);
     if (barRef.current) {
@@ -75,9 +77,17 @@ export default function Hero({ initialMode }) {
     }
   }, []);
 
+  // WebGL failed or the context was lost: show the static hero. The pin spacer is gone,
+  // so recompute every other trigger, and bring a visitor who was inside the old pin
+  // range to the first section instead of leaving them somewhere below it.
   const onFallback = useCallback(() => {
     setCanvasReady(false);
     setMode('static');
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      const next = document.getElementById('problem');
+      if (next && window.scrollY > next.offsetTop) window.scrollTo(0, next.offsetTop);
+    });
   }, []);
 
   return (
@@ -121,7 +131,7 @@ export default function Hero({ initialMode }) {
       {/* Final layer: headline over soil. Visible from the start in static mode. */}
       <div
         ref={finalRef}
-        className={`wrap z-20 flex flex-col items-center text-center ${animated ? 'invisible absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-0 text-ground' : 'relative py-28'}`}
+        className={`wrap z-20 flex flex-col items-center text-center ${animated ? 'pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-0 text-ground' : 'relative py-28'}`}
       >
         {!animated && <Emblem className="mb-8 h-28 w-28 text-ground md:h-36 md:w-36" />}
         <h1 id="hero-title" className="max-w-[14ch] text-[clamp(2.75rem,8vw,6.5rem)] font-bold">

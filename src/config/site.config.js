@@ -481,6 +481,10 @@ const chat = {
     textInvalid: { en: 'Please type a short answer.', ne: 'कृपया छोटो जवाफ लेख्नुहोस्।' },
   },
   confirm: { en: 'Thank you, {name}! Our team will contact you shortly.', ne: 'धन्यवाद, {name}! हाम्रो टोलीले चाँडै तपाईंलाई सम्पर्क गर्नेछ।' },
+  handoffNeeded: {
+    en: 'Your details have not reached our team yet. Please tap WhatsApp to send them, or call us.',
+    ne: 'तपाईंको विवरण अझै हाम्रो टोलीमा पुगेको छैन। पठाउन WhatsApp थिच्नुहोस्, वा फोन गर्नुहोस्।',
+  },
   handoffIntro: { en: 'Want a faster reply? Continue the conversation here:', ne: 'छिटो जवाफ चाहनुहुन्छ? यहाँ कुराकानी जारी राख्नुहोस्:' },
   person: { en: 'Of course. You can reach our team directly:', ne: 'अवश्य। हाम्रो टोलीलाई सिधै सम्पर्क गर्नुहोस्:' },
   callUs: { en: 'Call {phone}', ne: '{phone} मा फोन गर्नुहोस्' },

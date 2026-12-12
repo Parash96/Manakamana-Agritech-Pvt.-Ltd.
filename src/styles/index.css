@@ -157,3 +157,6 @@ html.lenis, html.lenis body { height: auto; }
 [data-canvas-ready] .water-canvas { opacity: 1; }
 [data-hero-emblem] { transition: opacity 0s linear .9s; }
 
+
+/* The before/after range input is invisible (it covers the photo); show its focus on the frame. */
+.before-after:has(.before-after-range:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 4px; }

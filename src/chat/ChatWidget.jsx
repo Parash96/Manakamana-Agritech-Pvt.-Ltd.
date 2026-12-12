@@ -47,6 +47,10 @@ export default function ChatWidget({ typingDelay }) {
   const [shown, setShown] = useState(1); // messages revealed so far
   const [typing, setTyping] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Result of the email hand-off: null = pending/unknown, true = reached the team, false = not sent.
+  const [sendOk, setSendOk] = useState(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const [seen, setSeen] = useState(false);
   const [text, setText] = useState('');
   const [delay, setDelay] = useState(typingDelay ?? 750);
@@ -107,7 +111,8 @@ export default function ChatWidget({ typingDelay }) {
   useEffect(() => {
     if (state.step === 'confirm' && caughtUp && !submitted) {
       setSubmitted(true);
-      submitInquiry(state.data, { lang, source: 'chat' });
+      setSendOk(null);
+      submitInquiry(state.data, { lang, source: 'chat' }).then((r) => setSendOk(!!r?.ok), () => setSendOk(false));
     }
   }, [state.step, state.data, caughtUp, submitted, lang]);
 
@@ -123,8 +128,15 @@ export default function ChatWidget({ typingDelay }) {
     () =>
       onOpenChat(({ product }) => {
         if (product) {
-          setState((s) => reducer(s.done ? initialState() : s, { type: 'PRESELECT', product }));
-          setShown((n) => n); // revealed count unchanged; new bot message types in
+          if (stateRef.current.done) {
+            // A finished inquiry: start a new one that is sent and revealed afresh.
+            setSubmitted(false);
+            setSendOk(null);
+            setShown(0);
+            setState(reducer(initialState(), { type: 'PRESELECT', product }));
+          } else {
+            setState((s) => reducer(s, { type: 'PRESELECT', product }));
+          }
         }
         openPanel();
       }),
@@ -157,6 +169,7 @@ export default function ChatWidget({ typingDelay }) {
     setState(initialState());
     setShown(0);
     setSubmitted(false);
+    setSendOk(null);
   };
 
   const onKeyDown = (e) => {
@@ -216,7 +229,7 @@ export default function ChatWidget({ typingDelay }) {
             </button>
           </header>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite" aria-relevant="additions">
+          <div ref={listRef} data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite" aria-relevant="additions">
             {visible.map((m, i) =>
               m.from === 'bot' ? (
                 <p key={i} className="chat-msg max-w-[85%] rounded-2xl rounded-tl-md bg-ground px-4 py-2.5 text-[0.95rem] text-ink">
@@ -244,7 +257,11 @@ export default function ChatWidget({ typingDelay }) {
                     <Phone className="h-5 w-5" aria-hidden="true" /> {t(C.callUs, { phone: site.contact.phone })}
                   </a>
                 ) : (
-                  <p className="text-sm text-muted">{t(C.handoffIntro)}</p>
+                  sendOk === false ? (
+                    <p className="rounded-xl bg-[#FFF4E0] p-3 text-sm font-medium text-ink" role="status">{t(C.handoffNeeded)}</p>
+                  ) : (
+                    <p className="text-sm text-muted">{t(C.handoffIntro)}</p>
+                  )
                 )}
                 <a href={whatsappUrl(state.data, lang)} target="_blank" rel="noopener noreferrer" className="handoff-btn bg-[#25D366] text-[#0B3D1E]">
                   <WhatsAppIcon className="h-5 w-5" /> {t(C.whatsapp)}

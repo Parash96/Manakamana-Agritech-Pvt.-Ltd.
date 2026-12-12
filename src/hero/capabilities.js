@@ -6,8 +6,10 @@
  *  'lite'   — phones: shorter pin, fewer particles, no blur pass.
  *  'full'   — everything else.
  */
-export function heroMode({ reducedMotion, webgl, softwareGL = false, isMobile }) {
-  if (reducedMotion || !webgl || softwareGL) return 'static';
+export function heroMode({ reducedMotion, webgl, softwareGL = false, isMobile, deepLinked = false }) {
+  // deepLinked: arrived at /#contact or with a restored scroll position. Pinning now would
+  // insert the intro's scroll distance above the visitor and land them screens off target.
+  if (reducedMotion || !webgl || softwareGL || deepLinked) return 'static';
   return isMobile ? 'lite' : 'full';
 }
 
@@ -35,5 +37,6 @@ export function detectHeroMode() {
     webgl = false;
   }
   const isMobile = window.matchMedia?.('(max-width: 767px), (pointer: coarse)').matches ?? false;
-  return heroMode({ reducedMotion, webgl, softwareGL, isMobile });
+  const deepLinked = window.location.hash.length > 1 || window.scrollY > 0;
+  return heroMode({ reducedMotion, webgl, softwareGL, isMobile, deepLinked });
 }

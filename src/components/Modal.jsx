@@ -46,7 +46,8 @@ export default function Modal({ onClose, labelledBy, label, className = '', chil
         aria-labelledby={labelledBy}
         aria-label={labelledBy ? undefined : label}
         tabIndex={-1}
-        className={`modal-panel relative outline-none ${className}`}
+        data-lenis-prevent
+        className={`modal-panel relative overscroll-contain outline-none ${className}`}
       >
         {children}
       </div>

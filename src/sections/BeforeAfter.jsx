@@ -33,7 +33,7 @@ export default function BeforeAfter() {
   return (
     <figure className="mt-16">
       <label htmlFor="before-after" className="mb-5 block font-display text-2xl font-semibold text-primary">{t(b.heading)}</label>
-      <div ref={frameRef} className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] select-none md:aspect-[16/8]">
+      <div ref={frameRef} className="before-after relative aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] select-none md:aspect-[16/8]">
         <Img name="soil-before" sizes="(min-width: 1280px) 1200px, 100vw" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${value}%)` }}>
           <Img name="soil-after" sizes="(min-width: 1280px) 1200px, 100vw" className="h-full w-full object-cover" />
