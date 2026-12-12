@@ -6,8 +6,8 @@ import puppeteer from 'puppeteer-core';
 const url = process.argv[2] || 'http://localhost:4173/';
 const b = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  headless: false,
-  args: ['--ignore-gpu-blocklist', '--window-size=1440,1000'],
+  headless: 'new',
+  args: ['--ignore-gpu-blocklist', '--use-angle=metal', '--window-size=1440,1000'],
 });
 const errs = [];
 const open = async (vp) => {

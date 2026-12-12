@@ -97,7 +97,9 @@ void main() {
     float swirl = fbm(q * 1.6 + uDissolve * 1.5) - 0.5;
     q += vec2(swirl, -swirl) * 0.6 * uDissolve;
     vec4 plume = emblemAt(q * 0.5 + 0.5, 3.0 + uDissolve * 3.0);
-    float a = plume.a * smoothstep(0.0, 0.35, uDissolve) * (1.0 - uSoil) * 0.85;
+    // fades in, spreads, then clears completely by the end of the dissolve (the logo is gone
+    // before the soil part starts; the intro pauses here after the single-swipe playback)
+    float a = plume.a * smoothstep(0.0, 0.35, uDissolve) * (1.0 - smoothstep(0.6, 1.0, uDissolve)) * (1.0 - uSoil) * 0.85;
     col = mix(col, plume.rgb / max(plume.a, 0.001) * 0.85 + water * 0.15, clamp(a, 0.0, 0.8));
   }
 
@@ -116,8 +118,8 @@ void main() {
   }
   // Dissolve mask eats the emblem from its edges inward.
   float nd = fbm(uv * 6.0) * 0.8 + length(uv - 0.5) * 0.6;
-  float keep = 1.0 - smoothstep(nd - 0.06, nd + 0.06, uDissolve * 1.35);
-  float edge = (1.0 - keep) * smoothstep(nd + 0.2, nd, uDissolve * 1.35) * 0.6;
+  float keep = 1.0 - smoothstep(nd - 0.06, nd + 0.06, uDissolve * 1.7);
+  float edge = (1.0 - keep) * smoothstep(nd + 0.2, nd, uDissolve * 1.7) * 0.6;
   vec3 ecol = em.rgb / max(em.a, 0.001);
   ecol = mix(ecol, water * 0.75, under * (0.18 + 0.5 * uSink));   // tinted and darkened by depth
   float ea = em.a * keep * (1.0 - 0.25 * uSink * under);
@@ -170,7 +172,8 @@ void main() {
     soil += (hash(floor(p / 2.0)) > 0.985 ? 0.08 : 0.0);                  // grit specks
     soil *= 0.9 + 0.2 * smoothstep(0.0, 1.0, 1.0 - p.y / uRes.y);         // a little lighter on top
     float d = length((p - c) / vec2(1.0, 0.8)) / maxDim + (fbm(p / 60.0) - 0.5) * 0.25;
-    float m = smoothstep(d - 0.12, d, uSoil * 1.5 - 0.1);
+    // the first few percent of soil grow in gently, so near-zero values draw nothing
+    float m = smoothstep(d - 0.12, d, uSoil * 1.5 - 0.1) * smoothstep(0.0, 0.06, uSoil);
     col = mix(col, soil, m);
   }
 

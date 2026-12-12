@@ -1,14 +1,22 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
+import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
 import { detectHeroMode } from '../hero/capabilities.js';
-import { phaseAt } from '../hero/phases.js';
+import { phaseAt, PHASE_BOUNDS } from '../hero/phases.js';
+import { createIntroPlayer, isForwardIntent } from '../hero/introPlayer.js';
 import Emblem from './Emblem.jsx';
 import Roots from '../hero/Roots.jsx';
 
 // The WebGL intro is loaded only after first paint, and only when it will run.
+gsap.registerPlugin(ScrollTrigger);
+
+// useLayoutEffect warns during prerender; the pin only exists in the browser anyway.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const LOGO_END = PHASE_BOUNDS[4];
+
 const WaterCanvas = lazy(() => import('../hero/WaterCanvas.jsx'));
 
 /**
@@ -38,6 +46,11 @@ export default function Hero({ initialMode }) {
   const finalRef = useRef(null);
   const rootsRef = useRef(null);
   const barRef = useRef(null);
+  const progressRef = useRef(0);
+  const canvasApi = useRef(null);
+  const playerRef = useRef(null);
+  // idle → waiting/playing → done (mirrored to data-intro for styling and tests)
+  const [intro, setIntro] = useState('idle');
 
   useEffect(() => {
     if (initialMode) return;
@@ -77,6 +90,123 @@ export default function Hero({ initialMode }) {
     }
   }, []);
 
+  // One progress value drives the DOM layers and the water.
+  const applyProgress = useCallback(
+    (p) => {
+      progressRef.current = p;
+      onProgress(p);
+      canvasApi.current?.setProgress(p);
+    },
+    [onProgress],
+  );
+
+  // Two parts:
+  //  1. The logo's exit (fall → splash → sink → dissolve, progress 0 → 0.75) plays
+  //     on its own from ONE downward swipe / wheel / key; page scroll is held until
+  //     it has finished and the touchpad's momentum has stopped.
+  //  2. The rest (soil, roots, headline, 0.75 → 1) follows the scroll as before,
+  //     in a pinned hero.
+  const stRef = useRef(null);
+  const rest = useCallback(() => {
+    const s = stRef.current ? stRef.current.progress : 0;
+    return LOGO_END + (1 - LOGO_END) * (s < 0.002 ? 0 : s); // ignore sub-pixel scroll noise
+  }, []);
+
+  // The pin for part 2. Created on the visitor's first interaction (like the water),
+  // not at load: wrapping the hero at load re-paints it and delays the page's first
+  // big paint. A layout effect, so GSAP's pin wrapper is removed before React
+  // removes the section (otherwise unmounting throws).
+  useIsoLayoutEffect(() => {
+    if ((mode !== 'full' && mode !== 'lite') || !armed) return undefined;
+    const st = ScrollTrigger.create({
+      trigger: sectionRef.current,
+      start: 'top top',
+      end: mode === 'full' ? '+=100%' : '+=70%',
+      pin: true,
+      scrub: 0.6,
+      onUpdate: () => {
+        if (playerRef.current?.state === 'done') applyProgress(rest());
+      },
+    });
+    stRef.current = st;
+    return () => {
+      st.kill(true);
+      stRef.current = null;
+    };
+  }, [mode, armed, applyProgress, rest]);
+
+  useEffect(() => {
+    if (mode !== 'full' && mode !== 'lite') return undefined;
+    const player = createIntroPlayer({
+      duration: mode === 'full' ? 2800 : 2300,
+      to: LOGO_END,
+      onProgress: applyProgress,
+      onDone: () => {
+        setIntro('done');
+        applyProgress(rest());
+        window.__lenis?.start();
+      },
+    });
+    playerRef.current = player;
+    if (canvasApi.current) player.setReady();
+    let touchY = null;
+    let waitTimer = null;
+
+    const onInput = (e) => {
+      if (e.type === 'touchstart') {
+        touchY = e.touches?.[0]?.clientY ?? null;
+        return;
+      }
+      if (player.state === 'done') return;
+      if (player.blocking) {
+        if (e.cancelable) e.preventDefault();
+        player.noteInput();
+        return;
+      }
+      if (window.scrollY > 4) return; // not at the top: nothing to capture
+      if (!isForwardIntent(e, touchY)) return;
+      if (e.cancelable) e.preventDefault();
+      setArmed(true);
+      window.__lenis?.stop();
+      player.request();
+      setIntro(player.state);
+      // The water must arrive quickly; if it cannot, show the end state and let go.
+      waitTimer = setTimeout(() => {
+        if (player.state === 'waiting') {
+          player.finish();
+          onFallback();
+        }
+      }, 2500);
+    };
+    // Reaching the page some other way (menu link, scrollbar): show the end state.
+    const onScroll = () => {
+      if (player.state === 'idle' && window.scrollY > 4) {
+        player.finish();
+      }
+    };
+    const opts = { passive: false, capture: true };
+    const EVENTS = ['wheel', 'touchstart', 'touchmove', 'keydown'];
+    EVENTS.forEach((ev) => window.addEventListener(ev, onInput, opts));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      EVENTS.forEach((ev) => window.removeEventListener(ev, onInput, opts));
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(waitTimer);
+      if (player.blocking) window.__lenis?.start();
+      player.dispose();
+      playerRef.current = null;
+    };
+    // onFallback is stable; applyProgress is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, applyProgress, rest]);
+
+  const onCanvasReady = useCallback((api) => {
+    canvasApi.current = api;
+    api.setProgress(progressRef.current);
+    setCanvasReady(true);
+    playerRef.current?.setReady();
+  }, []);
+
   // WebGL failed or the context was lost: show the static hero. The pin spacer is gone,
   // so recompute every other trigger, and bring a visitor who was inside the old pin
   // range to the first section instead of leaving them somewhere below it.
@@ -97,6 +227,7 @@ export default function Hero({ initialMode }) {
       data-hero-mode={mode}
       data-water={animated ? (canvasOn ? 'on' : 'waiting') : 'off'}
       data-canvas-ready={canvasReady ? 'true' : undefined}
+      data-intro={animated ? intro : undefined}
       aria-labelledby="hero-title"
       className={`relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden ${
         animated ? 'hero-water' : 'hero-soil text-ground'
@@ -108,8 +239,8 @@ export default function Hero({ initialMode }) {
             mode={mode}
             sectionRef={sectionRef}
             emblemRef={emblemRef}
-            onProgress={onProgress}
-            onReady={() => setCanvasReady(true)}
+            progressRef={progressRef}
+            onReady={onCanvasReady}
             onFallback={onFallback}
           />
         </Suspense>
@@ -148,7 +279,7 @@ export default function Hero({ initialMode }) {
           <span className="flex items-center gap-2" aria-hidden="true">
             <ArrowDown className="h-4 w-4 animate-bounce motion-reduce:animate-none" /> {t(h.scrollCue)}
           </span>
-          <a href="#problem" className="rounded-full px-4 py-3 font-medium underline-offset-4 hover:underline">
+          <a href="#problem" onClick={() => playerRef.current?.finish()} className="rounded-full px-4 py-3 font-medium underline-offset-4 hover:underline">
             {t(h.skipIntro)}
           </a>
         </div>

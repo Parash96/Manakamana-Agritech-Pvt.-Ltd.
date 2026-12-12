@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const out = process.argv[2];
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--ignore-gpu-blocklist', '--use-angle=metal'] });
+const p = await b.newPage(); await p.setViewport({ width: 1440, height: 900 });
+await p.goto('http://localhost:4173/', { waitUntil: 'networkidle0' }); await p.mouse.move(700, 400); await new Promise((r) => setTimeout(r, 1500));
+await p.mouse.wheel({ deltaY: 80 }); await new Promise((r) => setTimeout(r, 4000));
+const clip = { x: 520, y: 250, width: 400, height: 400 };
+await p.screenshot({ path: `${out}/smudge-a.png`, clip });
+await p.evaluate(() => { document.querySelector('#home canvas').style.visibility = 'hidden'; });
+await p.screenshot({ path: `${out}/smudge-b.png`, clip });
+console.log(await p.evaluate(() => [...document.querySelectorAll('#home *')].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.left < 760 && r.right > 680 && r.top < 500 && r.bottom > 430 && s.opacity !== '0' && s.visibility !== 'hidden' && e.tagName !== 'canvas'; }).map((e) => e.tagName + '.' + (e.getAttribute('class') || '').slice(0, 40) + ' op=' + getComputedStyle(e).opacity).join('\n')));
+await b.close();

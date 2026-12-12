@@ -1,16 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { WaterRenderer } from './WaterRenderer.js';
 import { emblemSvgString } from '../components/Emblem.jsx';
 
-gsap.registerPlugin(ScrollTrigger);
-
 /**
- * Mounts the WebGL water intro and pins the hero while the user scrolls
- * through it (scrubbed, reversible). Loaded lazily by <Hero>.
+ * Mounts the WebGL water. <Hero> drives it: it plays the intro on its own clock
+ * from a single swipe (see introPlayer.js) and passes progress through the API
+ * given to onReady. Loaded lazily by <Hero>.
  */
-export default function WaterCanvas({ mode, sectionRef, emblemRef, onProgress, onReady, onFallback }) {
+export default function WaterCanvas({ mode, sectionRef, emblemRef, progressRef, onReady, onFallback }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -25,7 +22,10 @@ export default function WaterCanvas({ mode, sectionRef, emblemRef, onProgress, o
       return undefined;
     }
     renderer.onContextLost(onFallback);
-    renderer.onReady(onReady);
+    renderer.onReady(() => {
+      renderer.setProgress(progressRef.current);
+      onReady({ setProgress: (p) => renderer.setProgress(p) });
+    });
 
     // Keep the canvas emblem exactly where the HTML emblem sits.
     const measure = () => {
@@ -33,27 +33,11 @@ export default function WaterCanvas({ mode, sectionRef, emblemRef, onProgress, o
       const e = emblemRef.current?.getBoundingClientRect();
       if (e && e.width) renderer.setEmblemRect(e.left - s.left + e.width / 2, e.top - s.top + e.height / 2, e.width / 2, e.height / 2);
       renderer.resize();
+      renderer.setProgress(progressRef.current);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(section);
-
-    const st = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: mode === 'full' ? '+=300%' : '+=180%',
-      pin: true,
-      scrub: 0.6,
-      onUpdate: (self) => {
-        renderer.setProgress(self.progress);
-        onProgress(self.progress);
-      },
-      onRefresh: (self) => {
-        measure();
-        renderer.setProgress(self.progress);
-        onProgress(self.progress);
-      },
-    });
 
     // Only animate while the hero is on screen and the tab is visible.
     let onScreen = true;
@@ -66,11 +50,10 @@ export default function WaterCanvas({ mode, sectionRef, emblemRef, onProgress, o
     document.addEventListener('visibilitychange', sync);
     sync();
 
-    // Fonts/images change layout heights → recompute pin distances.
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    // Fonts change the emblem's box → re-measure.
+    document.fonts?.ready.then(measure);
 
     return () => {
-      st.kill(true);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener('visibilitychange', sync);
