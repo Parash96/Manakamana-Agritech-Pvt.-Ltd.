@@ -66,6 +66,7 @@ const nav = {
     { id: 'contact', label: { en: 'Contact', ne: 'सम्पर्क' } },
   ],
   contactButton: { en: 'Contact Us', ne: 'सम्पर्क गर्नुहोस्' },
+  menuLabel: { en: 'Menu', ne: 'मेनु' },
   menuOpen: { en: 'Open menu', ne: 'मेनु खोल्नुहोस्' },
   menuClose: { en: 'Close menu', ne: 'मेनु बन्द गर्नुहोस्' },
   langSwitch: { en: 'नेपाली', ne: 'EN' },
@@ -117,7 +118,7 @@ const problem = {
       source: 'https://kathmandupost.com/national/2021/08/27/chemical-fertiliser-shortage-is-a-perennial-problem-it-stems-from-multiple-factors',
     },
   ],
-  sourcesLabel: { en: 'Sources', ne: 'स्रोत' },
+  sourceLabel: { en: 'Source', ne: 'स्रोत' },
 };
 
 // ---------------------------------------------------------------------------
@@ -339,7 +340,7 @@ const gallery = {
   close: { en: 'Close', ne: 'बन्द गर्नुहोस्' },
   prev: { en: 'Previous image', ne: 'अघिल्लो तस्बिर' },
   next: { en: 'Next image', ne: 'अर्को तस्बिर' },
-  items: ['site-aerial', 'pack-phosphate', 'paddy', 'bone-meal', 'farmer-field', 'compost', 'vegetable-farm', 'bone-meal-2', 'seedling-roots', 'hands-soil'],
+  items: ['site-aerial', 'paddy-terraces', 'bone-meal-2', 'farmer-field', 'pack-phosphate', 'vegetable-farm', 'earthworm', 'compost'],
 };
 
 // ---------------------------------------------------------------------------
@@ -410,7 +411,8 @@ const footer = {
   contactTitle: { en: 'Contact', ne: 'सम्पर्क' },
   follow: { en: 'Follow us on Facebook', ne: 'फेसबुकमा फलो गर्नुहोस्' },
   copyright: { en: '© 2026 Manakamana Agritech Pvt. Ltd.', ne: '© २०२६ मनकामना एग्रीटेक प्रा. लि.' },
-  photoCredits: { en: 'Some photos: Unsplash / Pexels / Wikimedia Commons contributors.', ne: 'केही तस्बिर: Unsplash / Pexels / Wikimedia Commons योगदानकर्ता।' },
+  photoCredits: { en: 'Some photos via Wikimedia Commons:', ne: 'केही तस्बिर Wikimedia Commons बाट:' },
+  backToTop: { en: 'Back to top', ne: 'माथि जानुहोस्' },
 };
 
 // ---------------------------------------------------------------------------
@@ -505,9 +507,9 @@ const images = {
   'bone-meal-2': { source: 'client', alt: { en: 'Close-up of processed bone pieces', ne: 'प्रशोधित हड्डीका टुक्राहरू नजिकबाट' } },
   'site-aerial': { source: 'client', alt: { en: 'Aerial view of the Manakamana Agritech site among fields and ponds in Dibyanagar', ne: 'दिव्यनगरका खेत र पोखरीबीच मनकामना एग्रीटेक उत्पादन स्थलको हवाई दृश्य' } },
   compost: { source: 'stand-in', alt: { en: 'Dark, rich organic compost', ne: 'कालो, पोषिलो जैविक कम्पोस्ट' } },
-  'soil-roots': { source: 'stand-in', alt: { en: 'Dark soil with fine plant roots', ne: 'बिरुवाका मसिना जरासहित कालो माटो' } },
-  'cracked-soil': { source: 'stand-in', alt: { en: 'Dry, cracked farmland soil', ne: 'सुकेर चिरा परेको खेतको माटो' } },
-  'seedling-roots': { source: 'stand-in', alt: { en: 'Young seedling with its roots in soil', ne: 'माटोमा जरासहित सानो बिरुवा' } },
+  'dry-terraces': { source: 'stand-in', alt: { en: 'Dry, worn-out terraced farmland', ne: 'सुक्खा, थाकेको गराखेत' } },
+  'paddy-terraces': { source: 'stand-in', alt: { en: 'Green terraced rice fields in Nepal', ne: 'नेपालका हरिया गराका धानखेत' } },
+  earthworm: { source: 'stand-in', alt: { en: 'An earthworm in a hand full of soil, a sign of living soil', ne: 'माटोसहित हातमा गड्यौँला, जीवित माटोको संकेत' } },
   'hands-soil': { source: 'stand-in', alt: { en: 'Hands holding crumbly dark soil', ne: 'हातमा खुकुलो कालो माटो' } },
   paddy: { source: 'stand-in', alt: { en: 'Green rice paddy fields', ne: 'हरियो धानखेत' } },
   'vegetable-farm': { source: 'stand-in', alt: { en: 'Rows of vegetables growing on a farm', ne: 'खेतमा लहरै फलेका तरकारी' } },
