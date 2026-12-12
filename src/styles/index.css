@@ -44,3 +44,37 @@
 
 /* Container with equal left/right edges (taste skill: one .wrap) */
 @utility wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+
+/* ---------- Hero ---------- */
+.hero-soil {
+  background:
+    radial-gradient(120% 70% at 50% 0%, #4A3424 0%, transparent 60%),
+    radial-gradient(80% 60% at 20% 100%, #2A1D14 0%, transparent 70%),
+    linear-gradient(180deg, #3B2A1E 0%, #2B1E15 55%, #1F150F 100%);
+}
+
+/* ---------- Buttons (one system: primary leaf / ghost) ---------- */
+@layer components {
+  .btn {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 3rem; padding: .85rem 1.6rem; border-radius: 999px;
+    font-weight: 600; line-height: 1.1; text-decoration: none;
+    transition: transform .25s var(--ease-out-soft), background-color .25s, color .25s, box-shadow .25s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn-primary { background: var(--color-leaf); color: var(--color-on-leaf); }
+  .btn-primary:hover { background: var(--color-leaf-light); box-shadow: 0 10px 24px -12px rgb(16 48 26 / .55); }
+  .btn-dark { background: var(--color-primary); color: var(--color-ground); }
+  .btn-dark:hover { background: var(--color-primary-dark); }
+  .btn-ghost { background: transparent; color: currentColor; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .btn-ghost:hover { background: rgb(255 255 255 / .08); }
+  /* Ripple spawned by motion/ripple.js on pointer enter/press */
+  .btn .ripple { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .14; transform: scale(0); animation: ripple .6s var(--ease-out-soft) forwards; }
+  @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn:hover, .btn:active { transform: none; transition: none; }
+    .btn .ripple { display: none; }
+  }
+}
