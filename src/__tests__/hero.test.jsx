@@ -60,15 +60,12 @@ test('static hero never captures the wheel', async () => {
   expect(wheel.defaultPrevented).toBe(false);
 });
 
-test('after the logo exit, soil, roots and headline still follow the scroll (pinned hero)', () => {
+test('one swipe plays the whole intro to the headline; no scroll-driven pin remains', async () => {
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'setTimeout', 'clearTimeout', 'Date'] });
   const create = vi.spyOn(ScrollTrigger, 'create');
   const { container } = renderHero('full');
-  // not at load (that would delay the first paint), only once the visitor interacts
-  expect(create.mock.calls.find(([o]) => o.trigger === container.querySelector('#home'))).toBeUndefined();
   act(() => { window.dispatchEvent(new Event('pointermove')); });
-  const call = create.mock.calls.find(([o]) => o.trigger === container.querySelector('#home'));
-  expect(call).toBeTruthy();
-  expect(call[0].pin).toBe(true);
-  expect(call[0].scrub).toBeTruthy();
+  expect(create.mock.calls.find(([o]) => o.trigger === container.querySelector('#home'))).toBeUndefined();
   create.mockRestore();
+  vi.useRealTimers();
 });

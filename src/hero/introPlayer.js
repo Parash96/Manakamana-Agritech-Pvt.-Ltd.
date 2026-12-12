@@ -1,13 +1,12 @@
 /**
- * Plays the logo's exit (fall → splash → sink → dissolve) once, on its own
- * clock, from a single swipe.
+ * Plays the water intro once, on its own clock, from a single swipe:
+ * fall → splash → sink → dissolve → soil → roots → headline (0 → `to`).
  *
  * It used to follow scroll distance, so a laptop touchpad needed several
- * strokes to get the logo through the water. Now one downward gesture plays it
- * from 0 to `to` (the end of the dissolve) while page scrolling is held, and
- * scrolling is released only once the animation is over AND the touchpad's
- * momentum events have stopped, so the same stroke cannot run on into the
- * next part. What follows (soil, roots, headline) stays scroll-driven.
+ * strokes to get through it. Now one downward gesture plays it while page
+ * scrolling is held, and scrolling is released only once the animation is
+ * over AND the touchpad's momentum events have stopped, so the same stroke
+ * cannot throw the visitor past the headline.
  *
  * States: idle → (request) → waiting (water not ready yet) → playing → done.
  * `blocking` is true while waiting or playing: the hero swallows scroll input.

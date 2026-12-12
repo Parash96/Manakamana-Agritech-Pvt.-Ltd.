@@ -1,21 +1,17 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
 import { detectHeroMode } from '../hero/capabilities.js';
-import { phaseAt, PHASE_BOUNDS } from '../hero/phases.js';
+import { phaseAt } from '../hero/phases.js';
 import { createIntroPlayer, isForwardIntent } from '../hero/introPlayer.js';
 import Emblem from './Emblem.jsx';
 import Roots from '../hero/Roots.jsx';
 
 // The WebGL intro is loaded only after first paint, and only when it will run.
 gsap.registerPlugin(ScrollTrigger);
-
-// useLayoutEffect warns during prerender; the pin only exists in the browser anyway.
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-const LOGO_END = PHASE_BOUNDS[4];
 
 const WaterCanvas = lazy(() => import('../hero/WaterCanvas.jsx'));
 
@@ -100,50 +96,17 @@ export default function Hero({ initialMode }) {
     [onProgress],
   );
 
-  // Two parts:
-  //  1. The logo's exit (fall → splash → sink → dissolve, progress 0 → 0.75) plays
-  //     on its own from ONE downward swipe / wheel / key; page scroll is held until
-  //     it has finished and the touchpad's momentum has stopped.
-  //  2. The rest (soil, roots, headline, 0.75 → 1) follows the scroll as before,
-  //     in a pinned hero.
-  const stRef = useRef(null);
-  const rest = useCallback(() => {
-    const s = stRef.current ? stRef.current.progress : 0;
-    return LOGO_END + (1 - LOGO_END) * (s < 0.002 ? 0 : s); // ignore sub-pixel scroll noise
-  }, []);
-
-  // The pin for part 2. Created on the visitor's first interaction (like the water),
-  // not at load: wrapping the hero at load re-paints it and delays the page's first
-  // big paint. A layout effect, so GSAP's pin wrapper is removed before React
-  // removes the section (otherwise unmounting throws).
-  useIsoLayoutEffect(() => {
-    if ((mode !== 'full' && mode !== 'lite') || !armed) return undefined;
-    const st = ScrollTrigger.create({
-      trigger: sectionRef.current,
-      start: 'top top',
-      end: mode === 'full' ? '+=100%' : '+=70%',
-      pin: true,
-      scrub: 0.6,
-      onUpdate: () => {
-        if (playerRef.current?.state === 'done') applyProgress(rest());
-      },
-    });
-    stRef.current = st;
-    return () => {
-      st.kill(true);
-      stRef.current = null;
-    };
-  }, [mode, armed, applyProgress, rest]);
-
+  // ONE downward swipe / wheel / key plays the whole intro on its own clock:
+  // the logo's exit (fall → splash → sink → dissolve), then soil, roots and the
+  // headline. Page scroll is held until it has finished and the touchpad's
+  // momentum has stopped, so the next stroke moves on into the page.
   useEffect(() => {
     if (mode !== 'full' && mode !== 'lite') return undefined;
     const player = createIntroPlayer({
-      duration: mode === 'full' ? 2800 : 2300,
-      to: LOGO_END,
+      duration: mode === 'full' ? 4200 : 3600,
       onProgress: applyProgress,
       onDone: () => {
         setIntro('done');
-        applyProgress(rest());
         window.__lenis?.start();
       },
     });
@@ -198,7 +161,7 @@ export default function Hero({ initialMode }) {
     };
     // onFallback is stable; applyProgress is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, applyProgress, rest]);
+  }, [mode, applyProgress]);
 
   const onCanvasReady = useCallback((api) => {
     canvasApi.current = api;

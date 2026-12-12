@@ -6,7 +6,7 @@ const p = await b.newPage(); await p.setViewport({ width: 1440, height: 900 });
 await p.goto(url, { waitUntil: 'networkidle0' }); await p.mouse.move(700, 400); await new Promise((r) => setTimeout(r, 1500));
 await p.mouse.wheel({ deltaY: 80 });
 const t0 = Date.now();
-for (const ms of [300, 900, 1500, 2100, 2800, 3900]) {
+for (const ms of [400, 1200, 2000, 2800, 3500, 4800]) {
   await new Promise((r) => setTimeout(r, Math.max(0, ms - (Date.now() - t0))));
   await p.screenshot({ path: `${out}/swipe-${ms}.png` });
 }
