@@ -6,6 +6,8 @@ import { cardPose, easeTurn } from '../motion/ring.js';
 import { createWheelStepper, swipeStep, TURN_MS } from '../motion/ringGesture.js';
 import { setAmbientLevel } from '../motion/ambientBus.js';
 import { motionEnv } from '../motion/cursorGate.js';
+import { createRootReveal } from '../motion/rootReveal.js';
+import RootsBackdrop from './RootsBackdrop.jsx';
 import Img from '../components/Img.jsx';
 import AddToCart from '../cart/AddToCart.jsx';
 // The modal (and its table and add-to-cart) loads on first open.
@@ -41,9 +43,45 @@ export default function ProductRing() {
   const turnRef = useRef(() => {});
   const dockRef = useRef(() => {});
   const pressing = useRef(false);
+  const rootsRef = useRef(null);
+  const revealRef = useRef(null);
+  // undefined on the server (content visible); then pending → roots → shown, once per load
+  const [reveal, setReveal] = useState(undefined);
 
   useEffect(() => {
     if (!motionEnv().reduced) setMode('ring');
+  }, []);
+
+  // Roots first, then the heading, the copy and the cards over them (rootReveal.js).
+  useEffect(() => {
+    const root = section.current;
+    if (!root) return undefined;
+    const { reduced } = motionEnv();
+    const seq = createRootReveal({
+      reduced,
+      onRoots: ({ instant }) => {
+        if (instant) rootsRef.current?.show();
+        else rootsRef.current?.grow();
+        setReveal(instant ? 'shown' : 'roots');
+      },
+      onContent: () => setReveal('shown'),
+    });
+    revealRef.current = seq;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      seq.trigger();
+      return () => seq.dispose();
+    }
+    setReveal('pending');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      io.disconnect();
+      seq.trigger();
+    }, { threshold: 0.3 });
+    io.observe(root);
+    return () => {
+      io.disconnect();
+      seq.dispose();
+    };
   }, []);
 
   useEffect(() => {
@@ -75,6 +113,8 @@ export default function ProductRing() {
     };
 
     const turn = (i) => {
+      // turning the ring while the roots grow shows the cards at once
+      revealRef.current?.hurry();
       const to = Math.min(n - 1, Math.max(0, i));
       index.current = to;
       setActive(to);
@@ -211,6 +251,7 @@ export default function ProductRing() {
       aria-labelledby="products-title"
       data-mode={mode}
       data-active={cards[active]?.id}
+      data-reveal={reveal}
       data-cursor={ring ? 'drag' : undefined}
       className="product-ring relative bg-primary-dark text-ground"
       onKeyDown={onKeyDown}
@@ -225,14 +266,15 @@ export default function ProductRing() {
     >
       <div className="ring-stage">
         <div aria-hidden="true" className="ring-glow" />
+        <RootsBackdrop ref={rootsRef} />
         <div className="ring-layout wrap py-24 md:py-32">
           <div className="ring-intro mb-10 md:mb-14">
-            <p className="text-sm font-semibold tracking-[0.14em] text-leaf-light uppercase">{t(s.eyebrow)}</p>
-            <h2 id="products-title" className="ring-heading mt-3 text-[clamp(2.1rem,4.4vw,3.6rem)] font-bold text-white">{t(s.heading)}</h2>
-            <p className="ring-lead mt-4 max-w-md text-ground/80">{t(s.lead)}</p>
+            <p className="text-sm font-semibold tracking-[0.14em] text-leaf-light uppercase" style={{ '--d': 0 }}>{t(s.eyebrow)}</p>
+            <h2 id="products-title" style={{ '--d': 1 }} className="ring-heading mt-3 text-[clamp(2.1rem,4.4vw,3.6rem)] font-bold text-white">{t(s.heading)}</h2>
+            <p className="ring-lead mt-4 max-w-md text-ground/80" style={{ '--d': 2 }}>{t(s.lead)}</p>
             {ring && (
               <>
-                <ol aria-hidden="true" className="ring-list">
+                <ol aria-hidden="true" className="ring-list" style={{ '--d': 3 }}>
                   {cards.map((c, i) => (
                     <li key={c.id}>
                       <button type="button" tabIndex={-1} data-on={i === active ? '1' : '0'} onClick={() => turnRef.current(i)} className="ring-item">
@@ -242,7 +284,7 @@ export default function ProductRing() {
                     </li>
                   ))}
                 </ol>
-                <ol aria-hidden="true" className="ring-dots">
+                <ol aria-hidden="true" className="ring-dots" style={{ '--d': 3 }}>
                   {cards.map((c, i) => (
                     <li key={c.id}>
                       <button type="button" tabIndex={-1} data-on={i === active ? '1' : '0'} onClick={() => turnRef.current(i)} className="ring-dot" />
@@ -262,6 +304,7 @@ export default function ProductRing() {
                       cardEls.current[i] = el;
                     }}
                     aria-labelledby={`ring-${c.id}-title`}
+                    style={{ '--i': i }}
                     className="ring-card group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface text-ink"
                   >
                     {c.kind === 'product' ? <ProductCard p={c.product} onDetails={() => setOpenId(c.product.id)} /> : <BulkCard />}

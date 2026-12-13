@@ -313,3 +313,30 @@ html[data-cursor-visible="1"] .seed-cursor { opacity: 1; }
   .product-ring[data-mode="ring"] .ring-layout { padding-bottom: 5.5rem; }
 }
 .atc-compact .btn { white-space: nowrap; }
+
+/* ---------- Products: roots grow first, then the heading, copy and cards rise over them ---------- */
+.roots-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  /* dimmer behind the heading column so the copy keeps its contrast */
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .55) 0%, rgb(0 0 0 / .7) 28%, #000 48%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / .55) 0%, rgb(0 0 0 / .7) 28%, #000 48%); }
+@media (max-width: 767px) {
+  .roots-backdrop { -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / .6) 0%, #000 30%); mask-image: linear-gradient(180deg, rgb(0 0 0 / .6) 0%, #000 30%); }
+}
+.roots-sway, .roots-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.roots-sway { transform-origin: 50% 0; }
+.roots-backdrop[data-state="grown"] { opacity: .5; transition: opacity 2.4s ease .3s; }
+.roots-backdrop[data-state="grown"] .roots-sway { animation: roots-sway 8s ease-in-out infinite alternate; }
+.product-ring:not(.is-live) .roots-sway { animation-play-state: paused; }
+@keyframes roots-sway { from { transform: skewX(-.45deg); } to { transform: skewX(.55deg) scaleY(1.004); } }
+
+.product-ring[data-reveal] .ring-intro > * { transition: opacity .9s var(--ease-out-soft), translate 1.1s var(--ease-out-soft), clip-path 1.1s var(--ease-out-soft); transition-delay: calc(var(--d, 0) * 110ms); }
+.product-ring:is([data-reveal="pending"], [data-reveal="roots"]) .ring-intro > * { opacity: 0; translate: 0 1.75rem; }
+/* the heading rises out of a line mask */
+.product-ring[data-reveal] .ring-heading { clip-path: inset(-.2em -.2em -.25em -.2em); }
+.product-ring:is([data-reveal="pending"], [data-reveal="roots"]) .ring-heading { clip-path: inset(-.2em -.2em 100% -.2em); opacity: 1; translate: 0 .6em; }
+.product-ring[data-reveal] .ring-card { transition: translate 1.15s var(--ease-out-soft), filter .9s ease; transition-delay: calc(.32s + var(--i, 0) * 120ms); }
+.product-ring:is([data-reveal="pending"], [data-reveal="roots"]) .ring-card { translate: 0 16vh; filter: opacity(0); }
+@media (prefers-reduced-motion: reduce) {
+  .roots-backdrop[data-state="grown"] .roots-sway { animation: none; }
+  .product-ring[data-reveal] :is(.ring-intro > *, .ring-card) { transition: none; }
+}
