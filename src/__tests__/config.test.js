@@ -42,3 +42,15 @@ test('chat greeting and quick replies are verbatim from the brief', () => {
   expect(site.chat.greeting.en).toBe('Namaste! 🙏 Welcome to Manakamana Agritech. Thank you for your interest in our organic fertilizers. How can we help you today?');
   expect(site.chat.quickReplies.map((q) => q.label.en)).toEqual(['Organic Phosphate', 'Organic Carbon', 'Bone Meal', 'Price / Bulk Order', 'Become a Dealer', 'Talk to a Person']);
 });
+
+test('Bone Meal shows a photo of the powder (not the pack mock-up); the gallery drops the raw-bone close-up', async () => {
+  const credits = (await import('../assets/photo-credits.json')).default;
+  const bone = site.products.find((p) => p.id === 'bonemeal');
+  expect(bone.image).toBe('bone-meal-powder');
+  expect(bone.imageFit).toBeUndefined();
+  expect(site.products.find((p) => p.id === 'carbon').image).toBe('pack-carbon');
+  expect(site.gallery.items).toContain('bone-meal-powder');
+  expect(site.gallery.items).not.toContain('bone-meal-2');
+  expect(site.images['bone-meal-powder'].alt.ne).toBeTruthy();
+  expect(credits.find((c) => c.name === 'bone-meal-powder')).toMatchObject({ licence: 'Public domain' });
+});

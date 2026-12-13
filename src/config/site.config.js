@@ -255,8 +255,7 @@ const products = [
   },
   {
     id: 'bonemeal',
-    image: 'pack-bonemeal',
-    imageFit: 'contain', // packshot: show the whole bag
+    image: 'bone-meal-powder', // photo of the powder (the generated pack mock-up stays in source-assets/packs)
     name: { en: 'Bone Meal', ne: 'बोन मिल (हड्डीको धुलो)' },
     brandName: { en: 'Manakamana Bone Meal', ne: 'मनकामना बोन मिल' },
     short: { en: 'Natural phosphorus and calcium, slow-release, great for vegetables, fruits and flowers.', ne: 'प्राकृतिक फस्फोरस र क्याल्सियम, बिस्तारै घुल्ने, तरकारी, फलफूल र फूलका लागि उत्तम।' },
@@ -386,7 +385,7 @@ const gallery = {
   prev: { en: 'Previous image', ne: 'अघिल्लो तस्बिर' },
   next: { en: 'Next image', ne: 'अर्को तस्बिर' },
   // Photos not used elsewhere on the page (the aerial, packshot and compost already appear above).
-  items: ['paddy-terraces', 'bone-meal-2', 'farmer-field', 'vegetable-farm', 'earthworm'],
+  items: ['paddy-terraces', 'bone-meal-powder', 'farmer-field', 'vegetable-farm', 'earthworm'],
 };
 
 // ---------------------------------------------------------------------------
@@ -630,6 +629,7 @@ const images = {
   'pack-carbon': { source: 'client', alt: { en: 'Manakamana Agri Mal organic carbon 1 kg pack', ne: 'मनकामना एग्री मल अर्गानिक कार्बन १ केजी प्याकेट' } },
   'pack-bonemeal': { source: 'client', alt: { en: 'Manakamana Agri Mal organic bone meal 1 kg pack', ne: 'मनकामना एग्री मल अर्गानिक बोन मिल १ केजी प्याकेट' } },
   'bone-meal': { source: 'client', alt: { en: 'Crushed bone raw material for bone meal', ne: 'बोन मिलका लागि कुटिएको हड्डीको कच्चा पदार्थ' } },
+  'bone-meal-powder': { source: 'stand-in', alt: { en: 'Fine golden-brown bone meal powder in a glass dish', ne: 'काँचको भाँडामा मसिनो सुनौलो-खैरो बोन मिलको धूलो' } },
   'bone-meal-2': { source: 'client', alt: { en: 'Close-up of processed bone pieces', ne: 'प्रशोधित हड्डीका टुक्राहरू नजिकबाट' } },
   'site-aerial': { source: 'client', alt: { en: 'Aerial view of the Manakamana Agritech site among fields and ponds in Dibyanagar', ne: 'दिव्यनगरका खेत र पोखरीबीच मनकामना एग्रीटेक उत्पादन स्थलको हवाई दृश्य' } },
   compost: { source: 'stand-in', alt: { en: 'Dark, rich organic compost', ne: 'कालो, पोषिलो जैविक कम्पोस्ट' } },

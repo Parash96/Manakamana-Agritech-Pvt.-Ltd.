@@ -52,6 +52,16 @@
   "avif": true,
   "lqip": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBQCdASoYABgAPu1gqE4ppSOiMBgMATAdiWcAt7suWHrphIdgAQTYWehOb8vD72ePtCuoAPyM6o4yukzN2pqyaz0u06Mt4mHNbFFsS6QU1mjA75qIpxFQ3rDjHZo4KMJkNDocINnpy7SqWEQeuwB3bu+ZAvAZtwMW+9GG+VTGyMc3fE8AoCt8iCOf3X8zc/j/aCJHCs+AAA=="
  },
+ "bone-meal-powder": {
+  "width": 680,
+  "height": 670,
+  "widths": [
+   480,
+   680
+  ],
+  "avif": true,
+  "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABwBACdASoYABcAPuVgpk2pJaOiN/VYASAciWwAnTKEdF+xgHXV2tq3KaDfSADJ2PgaxRdHSG/XL+dS3kW1XV5gpEi0eE2VlLOgD+CCBeHWIbUzCEm6c93LsJNRTQBWpHcp8nlWgAA="
+ },
  "site-aerial": {
   "width": 506,
   "height": 596,

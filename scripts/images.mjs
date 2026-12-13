@@ -28,6 +28,8 @@ const SOURCES = {
   'pack-bonemeal': { file: 'packs/agri-mal-organic-bone-1kg.jpg' },
   'bone-meal': { file: 'facebook/raw-bone-material-1.jpg', crop: [70, 420, 790, 900] },
   'bone-meal-2': { file: 'facebook/raw-bone-material-2.jpg', crop: [70, 520, 790, 800] },
+  // Bone meal powder (USDA, public domain): the Bone Meal product card, modal and gallery.
+  'bone-meal-powder': { file: 'stock/bone-meal-usda.jpg', crop: [228, 6, 680, 670] },
   'site-aerial': { file: 'facebook/brochure-aerial-site-contacts.jpg', crop: [200, 48, 506, 596] },
   // Licensed stand-ins (Wikimedia Commons, see source-assets/stock/credits.json)
   compost: { file: 'stock/compost.jpg' },

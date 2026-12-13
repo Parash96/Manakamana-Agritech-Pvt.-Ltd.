@@ -132,5 +132,16 @@
   "page": "https://commons.wikimedia.org/wiki/File:Green_Paddy_Field_in_Andhra_Pradesh.jpg",
   "source": "Wikimedia Commons",
   "adapted": "resized"
+ },
+ {
+  "name": "bone-meal-powder",
+  "id": "meat-and-bone-meal",
+  "title": "Meat and bone meal",
+  "by": "U.S. Department of Agriculture (US federal government work)",
+  "licence": "Public domain",
+  "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Meat_and_bone_meal.jpg",
+  "source": "Wikimedia Commons",
+  "adapted": "resized/cropped"
  }
 ]

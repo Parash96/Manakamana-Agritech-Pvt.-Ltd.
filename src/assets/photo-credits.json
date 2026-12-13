@@ -93,5 +93,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Green_Paddy_Field_in_Andhra_Pradesh.jpg",
   "adapted": "resized"
+ },
+ {
+  "name": "bone-meal-powder",
+  "by": "U.S. Department of Agriculture (US federal government work)",
+  "licence": "Public domain",
+  "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Meat_and_bone_meal.jpg",
+  "adapted": "resized/cropped"
  }
 ]
