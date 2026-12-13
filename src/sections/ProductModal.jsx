@@ -4,6 +4,7 @@ import { useLang } from '../i18n/I18nProvider.jsx';
 import { openChat } from '../chat/chatBus.js';
 import Modal from '../components/Modal.jsx';
 import Img from '../components/Img.jsx';
+import AddToCart from '../cart/AddToCart.jsx';
 
 export default function ProductModal({ product: p, onClose }) {
   const { t } = useLang();
@@ -75,7 +76,11 @@ export default function ProductModal({ product: p, onClose }) {
             <p className="mt-1">{t(s.care)}</p>
           </div>
 
-          <button type="button" onClick={inquire} className="btn btn-primary mt-8 w-full sm:w-auto">
+          <div className="mt-8 rounded-2xl bg-ground p-5">
+            <AddToCart product={p} onAdded={onClose} />
+          </div>
+
+          <button type="button" onClick={inquire} className="btn btn-ghost mt-4 w-full text-primary sm:w-auto">
             {t(s.inquire)}<span className="sr-only">: {t(p.name)}</span>
           </button>
         </div>

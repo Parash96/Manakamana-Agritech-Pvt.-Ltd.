@@ -11,8 +11,8 @@ export default function FinalCta() {
   const frame = useParallax(8);
   const reveal = useReveal();
   return (
-    <section id="cta" aria-labelledby="cta-title" className="relative isolate overflow-hidden py-32 text-ground md:py-44">
-      <div ref={frame} className="absolute inset-0 -z-10">
+    <section id="cta" aria-labelledby="cta-title" className="relative overflow-hidden py-32 text-ground md:py-44">
+      <div ref={frame} className="absolute inset-0 z-0">
         <Img name="paddy" sizes="(orientation: portrait) 230vw, 100vw" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary-dark/80 via-primary-dark/65 to-primary-dark/85" />
       </div>

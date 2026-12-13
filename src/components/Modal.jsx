@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
  * Accessible modal: focus moves in, Tab is trapped, Escape closes, focus
  * returns to whatever opened it, page scroll is locked while open.
  */
-export default function Modal({ onClose, labelledBy, label, className = '', children, onKeyDown }) {
+export default function Modal({ onClose, labelledBy, label, className = '', children, onKeyDown, variant = 'center' }) {
   const ref = useRef(null);
   useEffect(() => {
     const opener = document.activeElement;
@@ -37,7 +37,10 @@ export default function Modal({ onClose, labelledBy, label, className = '', chil
   };
 
   return (
-    <div className="modal-root fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6" onKeyDown={handleKey}>
+    <div
+      className={`modal-root fixed inset-0 z-[70] flex ${variant === 'drawer' ? 'is-drawer justify-end' : 'items-end justify-center sm:items-center sm:p-6'}`}
+      onKeyDown={handleKey}
+    >
       <div className="modal-backdrop absolute inset-0 bg-ink/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}

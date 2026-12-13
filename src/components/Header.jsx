@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X, Phone } from 'lucide-react';
+import { Menu, X, Phone, ShoppingBasket } from 'lucide-react';
 import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
 import { openChat } from '../chat/chatBus.js';
 import Emblem from './Emblem.jsx';
+import { useOptionalCart } from '../cart/CartProvider.jsx';
+import { formatNumber } from '../i18n/formatNumber.js';
 import { FacebookIcon, WhatsAppIcon } from './BrandIcons.jsx';
 
 /** Fixed header: emblem left; language, Contact Us and the slide-out menu right. */
 export default function Header() {
   const { t, lang, otherLangHref } = useLang();
   const [open, setOpen] = useState(false);
+  const cart = useOptionalCart();
+  const count = cart?.totals.count ?? 0;
   const btnRef = useRef(null);
   const panelRef = useRef(null);
 
@@ -61,6 +65,21 @@ export default function Header() {
             >
               {t(site.nav.langSwitch)}
             </a>
+            {cart && (
+              <button
+                type="button"
+                onClick={cart.open}
+                className="relative grid h-11 w-11 place-items-center rounded-full text-primary ring-1 ring-line hover:bg-ground"
+                aria-label={t(site.cart.headerLabel, { n: formatNumber(count, lang) })}
+              >
+                <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
+                {count > 0 && (
+                  <span key={count} className="cart-count absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#C2410C] px-1 text-[0.7rem] font-bold text-white tabular-nums" aria-hidden="true">
+                    {formatNumber(Math.min(count, 99), lang)}
+                  </span>
+                )}
+              </button>
+            )}
             <button type="button" onClick={() => openChat({ intent: 'contact' })} className="btn btn-primary min-h-11 px-4 py-2 text-sm sm:px-5">
               {t(site.nav.contactButton)}
             </button>
