@@ -1,34 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
 import { cursorAllowed, cursorStateFor } from './cursorGate.js';
+import { createTrail } from './cursorTrail.js';
+import { canvasDpr } from './ambientMath.js';
 
-const RIPPLES = 4;
+const COLOURS = {
+  pollen: ['#F2C14E', '#FFE29A', '#E9B23A'],
+  seed: ['#C99A5B', '#B88A4A', '#D9B57A'],
+  leaf: ['#6DBE45', '#8ED06A', '#4E9A3A'],
+};
 
-/** A seed whose two leaves sprout over links and buttons. Drawn round (0,0) = the hotspot. */
-function Seed() {
-  return (
-    <svg viewBox="-24 -24 48 48" width="48" height="48" className="seed-svg" aria-hidden="true">
-      <g className="seed-sprout">
-        <path className="seed-stem" d="M0 -2 C 0 -7, 0 -10, 0 -13" fill="none" stroke="#3E8A2E" strokeWidth="1.8" strokeLinecap="round" />
-        <path className="seed-leaf seed-leaf-l" d="M0 -12 C -4 -18, -12 -19, -16 -15 C -12 -10, -5 -9, 0 -12 Z" fill="#6DBE45" stroke="#1E4D2B" strokeOpacity=".5" strokeWidth=".8" />
-        <path className="seed-leaf seed-leaf-r" d="M0 -12 C 4 -18, 12 -19, 16 -15 C 12 -10, 5 -9, 0 -12 Z" fill="#8ED06A" stroke="#1E4D2B" strokeOpacity=".5" strokeWidth=".8" />
-      </g>
-      <ellipse className="seed-body" cx="0" cy="0" rx="4.6" ry="6.4" fill="#B88A4A" stroke="#4A3018" strokeWidth="1" />
-      <path d="M0 -4.6 C 1.4 -1.5, 1.4 1.5, 0 4.6" fill="none" stroke="#F3DDB0" strokeWidth="1" strokeLinecap="round" />
-    </svg>
-  );
+function drawParticle(g, p) {
+  g.globalAlpha = p.alpha * (p.kind === 'pollen' ? 0.95 : 0.85);
+  g.fillStyle = COLOURS[p.kind][p.tone % 3];
+  g.save();
+  g.translate(p.x, p.y);
+  g.rotate(p.rot);
+  g.beginPath();
+  if (p.kind === 'pollen') {
+    g.arc(0, 0, p.size, 0, Math.PI * 2);
+  } else if (p.kind === 'seed') {
+    g.ellipse(0, 0, p.size * 0.55, p.size * 1.15, 0, 0, Math.PI * 2);
+  } else {
+    const s = p.size * 1.2;
+    g.moveTo(0, -s);
+    g.quadraticCurveTo(s * 0.8, 0, 0, s);
+    g.quadraticCurveTo(-s * 0.8, 0, 0, -s);
+  }
+  g.fill();
+  g.restore();
 }
 
 /**
- * Interactive cursor for mouse and trackpad (never on touch or under reduced motion). A small
- * seed sits exactly on the pointer (clicks land where they look); over links and buttons it
- * sprouts two leaves; a click sends out a ripple; over the before/after handle and the product
- * ring ([data-cursor="drag"]) it shows a drag ring with arrows. Over form fields and iframes it
- * steps aside for the native cursor. If anything throws, the native cursor comes back.
+ * Interactive cursor for mouse and trackpad (never on touch or under reduced motion): a crisp
+ * leaf-green dot exactly on the pointer inside a thin ring that trails it slightly. Moving leaves
+ * a short trail of pollen, seed husks and leaf flecks that drift and fade within a second (more and
+ * bigger when moving fast). Over links and buttons the ring blooms; a click sends out a burst;
+ * over the before/after handle and the product ring ([data-cursor="drag"]) it shows a drag ring
+ * with arrows. Over form fields and iframes it steps aside for the native cursor. If anything
+ * throws, the native cursor comes back.
  */
 export default function Cursor() {
   const [on, setOn] = useState(false);
   const box = useRef(null);
-  const ripples = useRef(null);
+  const ring = useRef(null);
+  const canvasRef = useRef(null);
 
   useEffect(() => {
     if (cursorAllowed()) setOn(true);
@@ -37,7 +52,12 @@ export default function Cursor() {
   useEffect(() => {
     if (!on) return undefined;
     const html = document.documentElement;
-    let x = -100, y = -100, raf = 0, visible = false, dirty = false, n = 0;
+    const canvas = canvasRef.current;
+    const g = canvas?.getContext('2d');
+    const trail = createTrail();
+    let x = -100, y = -100, rx = -100, ry = -100, raf = 0, visible = false, running = false, dpr = 1;
+    let state = 'idle';
+
     const show = (v) => {
       if (v === visible) return;
       visible = v;
@@ -45,15 +65,43 @@ export default function Cursor() {
     };
     const fail = (err) => {
       console.warn('[cursor] disabled:', err);
+      cancelAnimationFrame(raf);
       html.classList.remove('has-cursor');
       delete html.dataset.cursorVisible;
       setOn(false);
     };
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      if (!dirty || !box.current) return;
-      box.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      dirty = false;
+    const resize = () => {
+      if (!canvas) return;
+      dpr = canvasDpr(window.devicePixelRatio);
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
+    };
+    const frame = (now) => {
+      try {
+        if (box.current) box.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        // the ring follows with a little lag
+        rx += (x - rx) * 0.32;
+        ry += (y - ry) * 0.32;
+        if (ring.current) ring.current.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0)`;
+        trail.step(now);
+        if (g) {
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.clearRect(0, 0, canvas.width, canvas.height);
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          for (const p of trail.particles) drawParticle(g, p);
+          g.globalAlpha = 1;
+        }
+        // keep running while anything still moves; else rest until the next pointer event
+        if (trail.particles.length || Math.abs(x - rx) > 0.3 || Math.abs(y - ry) > 0.3) raf = requestAnimationFrame(frame);
+        else running = false;
+      } catch (err) {
+        fail(err);
+      }
+    };
+    const kick = () => {
+      if (running || document.hidden) return;
+      running = true;
+      raf = requestAnimationFrame(frame);
     };
     const guard = (fn) => (e) => {
       try {
@@ -66,34 +114,46 @@ export default function Cursor() {
       if (e.pointerType && e.pointerType !== 'mouse') return show(false);
       x = e.clientX;
       y = e.clientY;
-      dirty = true;
+      if (!visible) {
+        rx = x;
+        ry = y;
+        trail.reset();
+      }
       show(true);
+      if (state !== 'native') trail.move(x, y, performance.now());
+      kick();
     });
     const over = guard((e) => {
-      if (box.current) box.current.dataset.state = cursorStateFor(e.target);
+      state = cursorStateFor(e.target);
+      if (box.current) box.current.dataset.state = state;
+      if (ring.current) ring.current.dataset.state = state;
     });
     const down = guard((e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      box.current?.classList.add('is-down');
-      const el = ripples.current?.children[n++ % RIPPLES];
-      if (el) {
-        el.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-        el.classList.remove('is-on');
-        void el.offsetWidth;
-        el.classList.add('is-on');
-      }
+      ring.current?.classList.add('is-down');
+      if (state !== 'native') trail.burst(e.clientX, e.clientY, performance.now());
+      kick();
     });
-    const up = () => box.current?.classList.remove('is-down');
+    const up = () => ring.current?.classList.remove('is-down');
     const leave = () => show(false);
+    const visibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        running = false;
+        trail.reset();
+      }
+    };
 
     try {
+      resize();
       html.classList.add('has-cursor');
-      raf = requestAnimationFrame(loop);
       window.addEventListener('pointermove', move, { passive: true });
       document.addEventListener('pointerover', over, { passive: true });
       window.addEventListener('pointerdown', down, { passive: true });
       window.addEventListener('pointerup', up, { passive: true });
+      window.addEventListener('resize', resize, { passive: true });
       html.addEventListener('pointerleave', leave);
+      document.addEventListener('visibilitychange', visibility);
     } catch (err) {
       fail(err);
     }
@@ -105,24 +165,27 @@ export default function Cursor() {
       document.removeEventListener('pointerover', over);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('resize', resize);
       html.removeEventListener('pointerleave', leave);
+      document.removeEventListener('visibilitychange', visibility);
     };
   }, [on]);
 
   if (!on) return null;
   return (
-    <div aria-hidden="true" className="seed-cursor">
-      <div ref={ripples}>
-        {Array.from({ length: RIPPLES }, (_, i) => <i key={i} className="seed-ripple" />)}
-      </div>
-      <div ref={box} className="seed-box" data-state="idle">
-        <div className="seed-drag">
+    <div aria-hidden="true" className="trail-cursor">
+      <canvas ref={canvasRef} className="trail-canvas" />
+      <div ref={ring} className="cursor-ring-box" data-state="idle">
+        <div className="cursor-ring" />
+        <div className="cursor-drag">
           <svg viewBox="-30 -30 60 60" width="60" height="60">
             <circle r="26" fill="rgb(16 48 26 / .55)" stroke="#8ED06A" strokeWidth="1.5" />
             <path d="M-12 0 L-6 -5 M-12 0 L-6 5 M-12 0 H12 M12 0 L6 -5 M12 0 L6 5" stroke="#FBF8F4" strokeWidth="2" strokeLinecap="round" fill="none" />
           </svg>
         </div>
-        <div className="seed-scale"><Seed /></div>
+      </div>
+      <div ref={box} className="cursor-dot-box" data-state="idle">
+        <div className="cursor-dot" />
       </div>
     </div>
   );
