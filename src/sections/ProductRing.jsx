@@ -330,7 +330,7 @@ function ProductCard({ p, onDetails }) {
   const s = site.productsSection;
   return (
     <>
-      <div className="ring-photo relative overflow-hidden bg-ground">
+      <div className="ring-photo sheen relative overflow-hidden bg-ground">
         <Img name={p.image} sizes="(min-width: 768px) 30rem, 85vw" className={`product-img h-full w-full ${p.imageFit === 'contain' ? 'bg-[#E6E7E3] object-contain' : 'object-cover'}`} />
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -354,7 +354,7 @@ function BulkCard() {
   const b = site.productsSection.bulk;
   return (
     <>
-      <div className="ring-photo ring-photo-tall relative overflow-hidden bg-ground">
+      <div className="ring-photo ring-photo-tall sheen relative overflow-hidden bg-ground">
         <Img name={b.image} sizes="(min-width: 768px) 30rem, 85vw" className="product-img h-full w-full object-cover" />
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">

@@ -116,7 +116,7 @@ export default function Contact({ navigate = (url) => { window.location.href = u
   const linkCls = 'inline-flex min-h-11 items-center gap-3 font-medium text-primary underline-offset-4 hover:underline';
 
   return (
-    <section id="contact" ref={sectionRef} aria-labelledby="contact-title" className="py-24 md:py-36">
+    <section id="contact" ref={sectionRef} data-live aria-labelledby="contact-title" className="field-light field-leaf relative overflow-hidden py-24 md:py-36">
       <div className="wrap">
         <SectionHeading id="contact-title" eyebrow={t(s.eyebrow)} title={t(s.heading)} />
         <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">

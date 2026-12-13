@@ -21,8 +21,8 @@ export default function ProductModal({ product: p, onClose }) {
         <X className="h-5 w-5" />
       </button>
       <div className="grid md:grid-cols-[0.9fr_1.1fr]">
-        <div className="aspect-[4/3] bg-ground md:aspect-auto md:min-h-full">
-          <Img name={p.image} sizes="(min-width: 768px) 45vw, 100vw" className={`h-full w-full ${p.imageFit === 'contain' ? 'bg-[#E6E7E3] object-contain' : 'object-cover'}`} />
+        <div className="modal-photo aspect-[4/3] overflow-hidden bg-ground md:aspect-auto md:min-h-full">
+          <Img name={p.image} sizes="(min-width: 768px) 45vw, 100vw" className={`modal-img h-full w-full ${p.imageFit === 'contain' ? 'bg-[#E6E7E3] object-contain' : 'object-cover'}`} />
         </div>
         <div className="p-7 md:p-10">
           <p className="text-sm font-semibold tracking-wide text-soil">{t(p.brandName)}</p>

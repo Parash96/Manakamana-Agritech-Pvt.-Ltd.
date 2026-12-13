@@ -4,6 +4,7 @@ import { I18nProvider, langFromPath } from './i18n/I18nProvider.jsx';
 import { t } from './i18n/t.js';
 import { useLenis } from './motion/useLenis.js';
 import { initRipples } from './motion/ripple.js';
+import { initInView } from './motion/inView.js';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Footer from './components/Footer.jsx';
@@ -43,6 +44,7 @@ function CartPanels() {
 export default function App({ lang = typeof window !== 'undefined' ? langFromPath(window.location.pathname) : 'en' }) {
   useLenis();
   useEffect(() => initRipples(), []);
+  useEffect(() => initInView(), []);
   return (
     <I18nProvider lang={lang}>
       <CartProvider>

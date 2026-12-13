@@ -335,3 +335,123 @@ html[data-cursor-visible="1"] .trail-cursor { opacity: 1; }
   .roots-backdrop[data-state="grown"] .roots-sway { animation: none; }
   .product-ring[data-reveal] :is(.ring-intro > *, .ring-card) { transition: none; }
 }
+
+/* ---------- Image motion (inView.js arms html.motion-ready; nothing of this under reduced motion) ----------
+   - frames reveal through a clip that opens from the bottom, rising a little as they "sprout"
+   - large photos drift slowly (Ken Burns, scale + translate properties, so GSAP parallax on
+     transform still composes), only while on screen
+   - product and gallery photos: lift and a light sheen on hover; ring packshots float
+   - the before/after pair drifts together, so the slider stays aligned */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .img-frame[data-inview] {
+    transition: clip-path 1.25s cubic-bezier(.65, 0, .2, 1) calc(var(--i, 0) * 90ms), translate 1.25s var(--ease-out-soft) calc(var(--i, 0) * 90ms), transform .45s var(--ease-out-soft), box-shadow .45s;
+  }
+  .motion-ready .img-frame[data-inview]:not(.is-in) { clip-path: inset(100% 0 0 0 round var(--radius-card)); translate: 0 2.5rem; }
+  .motion-ready .img-frame[data-inview].is-in { clip-path: inset(0 0 0 0 round var(--radius-card)); }
+
+  .kb { animation: kb 28s ease-in-out infinite alternate; animation-play-state: paused; }
+  .kb-slow { animation-duration: 40s; }
+  .is-live .kb, .kb.is-live { animation-play-state: running; }
+  @keyframes kb { from { scale: 1; translate: 0 0; } to { scale: 1.075; translate: -1.4% 0; } }
+
+  .ba-drift { animation: ba-drift 22s ease-in-out infinite alternate; animation-play-state: paused; }
+  .is-live .ba-drift { animation-play-state: running; }
+  @keyframes ba-drift { from { scale: 1.02; translate: .8% 0; } to { scale: 1.08; translate: -1% -.6%; } }
+
+  .gallery-item:hover, .gallery-item:focus-visible { transform: translateY(-3px); box-shadow: 0 22px 40px -26px rgb(20 40 25 / .55); }
+
+  .product-ring[data-mode="ring"] .ring-card .product-img { animation: pack-float 6.5s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.6s); }
+  .product-ring:not(.is-live) .ring-card .product-img { animation-play-state: paused; }
+  @keyframes pack-float { from { scale: 1.04; translate: 0 3px; } to { scale: 1.065; translate: 0 -3px; } }
+
+  .modal-img { animation: modal-img-in 1.4s var(--ease-out-soft) both; }
+  @keyframes modal-img-in { from { scale: 1.12; } to { scale: 1; } }
+}
+/* sheen: a soft band of light sweeps across on hover */
+.sheen::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgb(255 250 235 / .32) 48%, rgb(255 250 235 / .08) 56%, transparent 70%); translate: -110% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sheen::after { transition: translate 1s var(--ease-out-soft); }
+  .sheen:hover::after, .ring-card:hover .sheen::after, .sheen:focus-visible::after { translate: 110% 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sheen::after { display: none; } }
+
+/* ---------- Section signature moments (hidden start states only under html.motion-ready) ---------- */
+/* Problem: each stat cell rises, and a seedling grows from its floor as the number counts */
+.stat-sprout { position: absolute; right: 1.25rem; bottom: 0; width: 3.4rem; height: 5.2rem; pointer-events: none; overflow: visible; }
+.sprout-stem { fill: none; stroke: var(--color-leaf); stroke-width: 2.4; stroke-linecap: round; }
+.sprout-leaf { fill: var(--color-leaf-light); opacity: .85; }
+.sprout-leaf-l { transform-origin: 30px 44px; }
+.sprout-leaf-r { transform-origin: 31px 30px; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .stat-cell { transition: translate 1s var(--ease-out-soft) calc(var(--i) * 120ms), opacity .8s ease calc(var(--i) * 120ms); }
+  .motion-ready .stat-cell:not(.is-in) { translate: 0 2rem; opacity: 0; }
+  .motion-ready .sprout-stem { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.5s cubic-bezier(.3, .7, .3, 1) calc(.3s + var(--i) * 120ms); }
+  .motion-ready .sprout-leaf { transform: scale(0) rotate(-25deg); transition: transform .9s cubic-bezier(.34, 1.56, .64, 1); }
+  .motion-ready .sprout-leaf-l { transition-delay: calc(1s + var(--i) * 120ms); }
+  .motion-ready .sprout-leaf-r { transition-delay: calc(1.35s + var(--i) * 120ms); }
+  .motion-ready .stat-cell.is-in .sprout-stem { stroke-dashoffset: 0; }
+  .motion-ready .stat-cell.is-in .sprout-leaf { transform: none; }
+  .stat-cell.is-in.is-live .stat-sprout, .is-live .stat-cell.is-in .stat-sprout { animation: sprout-sway 5s ease-in-out 2.6s infinite alternate; transform-origin: 50% 100%; }
+  @keyframes sprout-sway { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+}
+
+/* Solution: points light up (pinned story on wide screens, sectionMotion.js); narrow: as they enter */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready #solution:not(.is-story) .sol-point { transition: opacity .7s ease calc(var(--i) * 110ms), translate .9s var(--ease-out-soft) calc(var(--i) * 110ms); }
+  .motion-ready #solution:not(.is-story) .sol-point:not(.is-in) { opacity: 0; translate: -1rem 0; }
+}
+
+/* Features: cards sprout from the bottom, their icons draw themselves */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .feature-card[data-inview] { transition: clip-path 1.1s cubic-bezier(.65, 0, .2, 1) calc(var(--i) * 90ms), translate 1.1s var(--ease-out-soft) calc(var(--i) * 90ms), transform .35s var(--ease-out-soft), box-shadow .35s; }
+  .motion-ready .feature-card[data-inview]:not(.is-in) { clip-path: inset(100% 0 0 0 round var(--radius-card)); translate: 0 3rem; }
+  .motion-ready .feature-card[data-inview].is-in { clip-path: inset(0 0 0 0 round var(--radius-card)); }
+  .motion-ready .feature-icon svg * { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s cubic-bezier(.3, .7, .3, 1) calc(.45s + var(--i) * 90ms); }
+  .motion-ready .feature-card.is-in .feature-icon svg * { stroke-dashoffset: 0; }
+}
+
+/* Why organic: furrows plough across, rows slide in like a planted line, checks pop */
+.furrows path { fill: none; stroke: var(--color-soil); stroke-width: 2; stroke-linecap: round; opacity: .45; vector-effect: non-scaling-stroke; }
+.furrows path:nth-child(2) { stroke: var(--color-leaf); opacity: .6; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .furrows path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s cubic-bezier(.45, 0, .2, 1); }
+  .motion-ready .furrows path:nth-child(2) { transition-delay: .2s; }
+  .motion-ready .furrows path:nth-child(3) { transition-delay: .4s; }
+  .motion-ready .furrows.is-in path { stroke-dashoffset: 0; }
+  .motion-ready .why-row { transition: opacity .7s ease calc(var(--i) * 90ms), translate .9s var(--ease-out-soft) calc(var(--i) * 90ms); }
+  .motion-ready .why-row:not(.is-in) { opacity: 0; translate: -2rem 0; }
+  .motion-ready .why-row .lucide-check { transition: transform .6s cubic-bezier(.34, 1.56, .64, 1) calc(.35s + var(--i) * 90ms); }
+  .motion-ready .why-row:not(.is-in) .lucide-check { transform: scale(0); }
+}
+
+/* Gallery: crop names drifting past (Marquee.jsx) */
+.marquee { position: relative; z-index: 1; overflow: hidden; margin-top: 2.5rem; padding-block: .75rem; border-block: 1px solid var(--color-line);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { display: flex; width: max-content; gap: 0; will-change: transform; }
+.marquee-item { display: inline-flex; align-items: center; gap: 1.6rem; padding-right: 1.6rem; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 3.6vw, 3rem); line-height: 1.2; color: var(--color-primary); white-space: nowrap; }
+.marquee-item.is-alt { color: var(--color-soil); }
+html:lang(ne) .marquee-item { font-family: var(--font-ne); }
+.marquee-leaf { width: 1.1em; height: 1.1em; fill: var(--color-leaf); stroke: var(--color-primary); stroke-width: 1; opacity: .8; }
+
+/* ---------- Background motion throughout ----------
+   field-light: a slow drifting light field behind a section (two soft gradient pools moving on the
+   compositor; paler behind dense text). grass-edge: blades along a section's bottom swaying in the
+   site's wind (to the right, like the hero water). Both run only while their section is on screen. */
+.field-light::before { content: ""; position: absolute; inset: -20% -10%; z-index: 0; pointer-events: none;
+  background: radial-gradient(38% 34% at 22% 30%, var(--fl-a), transparent 70%), radial-gradient(34% 40% at 78% 70%, var(--fl-b), transparent 72%); }
+.field-warm { --fl-a: rgb(242 193 78 / .16); --fl-b: rgb(109 190 69 / .10); }
+.field-leaf { --fl-a: rgb(142 208 106 / .14); --fl-b: rgb(242 193 78 / .10); }
+#solution.field-leaf { --fl-a: rgb(142 208 106 / .16); --fl-b: rgb(242 193 78 / .09); }
+.grass-edge { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 0; width: 100%; height: clamp(44px, 6vw, 84px); pointer-events: none; }
+.grass-edge path { fill: color-mix(in srgb, var(--color-leaf) 55%, var(--color-primary)); opacity: .5; }
+.grass-group:nth-child(odd) path { fill: color-mix(in srgb, var(--color-leaf-light) 60%, var(--color-primary)); opacity: .38; }
+.grass-dark path, .grass-dark .grass-group:nth-child(odd) path { fill: #0d2414; opacity: .92; }
+.grass-group { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .field-light::before { animation: field-drift 26s ease-in-out infinite alternate; animation-play-state: paused; }
+  .field-light.is-live::before { animation-play-state: running; }
+  @keyframes field-drift { 0% { transform: translate3d(-3%, -2%, 0) scale(1); } 50% { transform: translate3d(4%, 2%, 0) scale(1.08); } 100% { transform: translate3d(-1%, 4%, 0) scale(1.03); } }
+  .grass-group { animation: grass-sway calc(3.2s + var(--g) * .45s) ease-in-out calc(var(--g) * -.7s) infinite alternate; animation-play-state: paused; }
+  .is-live .grass-group { animation-play-state: running; }
+  @keyframes grass-sway { from { transform: skewX(-3deg); } to { transform: skewX(9deg); } }
+}

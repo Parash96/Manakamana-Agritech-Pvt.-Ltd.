@@ -5,6 +5,7 @@ import { useLang } from '../i18n/I18nProvider.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import Img from '../components/Img.jsx';
 import Modal from '../components/Modal.jsx';
+import Marquee from '../components/Marquee.jsx';
 
 export default function Gallery() {
   const { t } = useLang();
@@ -13,13 +14,16 @@ export default function Gallery() {
   const [index, setIndex] = useState(null);
   const go = (d) => setIndex((i) => (i + d + items.length) % items.length);
   return (
-    <section id="gallery" aria-labelledby="gallery-title" className="py-24 md:py-36">
+    <section id="gallery" data-live aria-labelledby="gallery-title" className="field-light field-warm relative overflow-hidden py-24 md:py-36">
       <div className="wrap">
         <SectionHeading id="gallery-title" eyebrow={t(g.eyebrow)} title={t(g.heading)} />
-        <ul className="mt-14 columns-1 gap-5 sm:columns-2 lg:columns-3">
+      </div>
+      <Marquee items={g.crops.map((c) => t(c))} />
+      <div className="wrap">
+        <ul className="mt-10 columns-1 gap-5 sm:columns-2 lg:columns-3">
           {items.map((name, i) => (
             <li key={name} className="mb-5 break-inside-avoid">
-              <button type="button" onClick={() => setIndex(i)} className="gallery-item group relative block w-full overflow-hidden rounded-[var(--radius-card)]">
+              <button type="button" onClick={() => setIndex(i)} data-inview style={{ '--i': i % 3 }} className="gallery-item img-frame sheen group relative block w-full overflow-hidden rounded-[var(--radius-card)]">
                 <Img name={name} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="gallery-img w-full" />
                 <span className="absolute right-3 bottom-3 grid h-10 w-10 place-items-center rounded-full bg-surface/90 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
                   <Expand className="h-4 w-4" />

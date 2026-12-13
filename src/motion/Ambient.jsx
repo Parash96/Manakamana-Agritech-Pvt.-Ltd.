@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { canvasDpr, fitToLevel, levelForSection, particleCount, repel, spawnParticle } from './ambientMath.js';
 import { getAmbientLevel, onAmbientLevel } from './ambientBus.js';
 import { ambientAllowed } from './cursorGate.js';
+import { gustAt } from '../hero/wind.js';
 
 /** Farm palette: seed husks, warm pollen, leaf greens, soil specks. */
 const COLOURS = {
@@ -86,7 +87,8 @@ function makeSprites(dpr) {
 }
 
 /**
- * Site-wide background: seeds, pollen, small leaves and soil specks drifting on a light breeze.
+ * Site-wide background: seeds, pollen, small leaves and soil specks drifting on a light breeze,
+ * gusting with the same wind that moves the hero water (wind.js).
  *
  * - One fixed Canvas 2D layer (pointer-events none, aria-hidden), above section backgrounds and
  *   below their content (`.wrap` is lifted above it in index.css), so it never takes clicks.
@@ -191,6 +193,9 @@ export default function Ambient() {
       const ds = sy - lastScroll;
       lastScroll = sy;
       t += dt;
+      // gusts of the same wind that moves the hero water: everything speeds up downwind together
+      const gust = gustAt(t);
+      const windK = 0.45 + 1.35 * gust;
       if (parts.length < target) parts.push(spawnParticle(rand, w, h, false, level));
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -199,9 +204,9 @@ export default function Ambient() {
         const push = repel(p.x, p.y, mx, my);
         p.px = (p.px + push.dx * dt * 6) * 0.94;
         p.py = (p.py + push.dy * dt * 6) * 0.94;
-        p.x += (p.vx + Math.cos(t * p.swayFreq * Math.PI * 2 + p.phase) * p.sway + p.px) * dt;
-        p.y += (p.vy + p.py) * dt - ds * p.depth * 0.18;
-        p.rot += p.spin * dt;
+        p.x += (p.vx * windK + Math.cos(t * p.swayFreq * Math.PI * 2 + p.phase) * p.sway * (0.7 + gust) + p.px) * dt;
+        p.y += (p.vy * (1.15 - gust * 0.35) + p.py) * dt - ds * p.depth * 0.18;
+        p.rot += p.spin * dt * windK;
         const m = p.size * 2;
         if (p.y > h + m || p.y < -h * 0.6 || p.x < -m * 2 || p.x > w + m * 2) {
           if (parts.length > target) {

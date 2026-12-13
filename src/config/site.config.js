@@ -384,7 +384,20 @@ const gallery = {
   close: { en: 'Close', ne: 'बन्द गर्नुहोस्' },
   prev: { en: 'Previous image', ne: 'अघिल्लो तस्बिर' },
   next: { en: 'Next image', ne: 'अर्को तस्बिर' },
-  // Photos not used elsewhere on the page (the aerial, packshot and compost already appear above).
+  // Crops the fertilizers feed, drifting past above the photos (decorative band).
+  crops: [
+    { en: 'Paddy', ne: 'धान' },
+    { en: 'Maize', ne: 'मकै' },
+    { en: 'Wheat', ne: 'गहुँ' },
+    { en: 'Mustard', ne: 'तोरी' },
+    { en: 'Potato', ne: 'आलु' },
+    { en: 'Vegetables', ne: 'तरकारी' },
+    { en: 'Lentils', ne: 'मसुरो' },
+    { en: 'Banana', ne: 'केरा' },
+    { en: 'Sugarcane', ne: 'उखु' },
+    { en: 'Tea', ne: 'चिया' },
+  ],
+  // Mostly photos not used elsewhere on the page (bone meal also shows on its product card).
   items: ['paddy-terraces', 'bone-meal-powder', 'farmer-field', 'vegetable-farm', 'earthworm'],
 };
 
