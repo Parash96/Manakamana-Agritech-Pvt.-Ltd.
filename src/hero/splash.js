@@ -7,7 +7,7 @@
 export const GRAVITY = 20; // R / s²
 
 export function splashCount(mode, quality = 1) {
-  const base = mode === 'lite' ? 90 : 220;
+  const base = mode === 'lite' ? 120 : 300;
   return Math.max(24, Math.round(base * quality));
 }
 

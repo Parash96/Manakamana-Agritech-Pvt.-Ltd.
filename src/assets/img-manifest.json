@@ -10,6 +10,28 @@
   "avif": true,
   "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASoYABYAPu1qqVAppiOiqA1RMB2JZAC+SA9m2EAPAXhRJgzf7kBdFEJrJIAA/u1gvjx3PIPuApd79YebXBbORORQx50OcIxyX2CB85s7MfGnEVlpaB9Nmtka4/O7UBvzEyloymceg2zIyx9oy5pizJW3P8f+U/ABC4yA8g44UWBmIPwAAAA="
  },
+ "pack-carbon": {
+  "width": 1206,
+  "height": 1096,
+  "widths": [
+   480,
+   960,
+   1206
+  ],
+  "avif": true,
+  "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQBACdASoYABYAPu1qqVAppiOiqA1RMB2JQAAEt4A/JP8wPfs+96XKt7+SmAiYQAD+7WGfCOMaPq+k4+dyaUcp/+X2pbBrOHClLwN0vRwJuUFkzb7nDZfhDANH9NeT1UYKjm/2mCt+LC4SlgoMIhINgoCye9RaSPbvEZloMu4PhQqgAAA="
+ },
+ "pack-bonemeal": {
+  "width": 1206,
+  "height": 1096,
+  "widths": [
+   480,
+   960,
+   1206
+  ],
+  "avif": true,
+  "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAQBQCdASoYABYAPu1qqU+ppiOiKA1RMB2JQBmaAb3e7uNfJrc4kwMzjuVG9uI/n4yAAP7tYZ8I4xo+r6Tj53JpRm5ber0E4y+0dUYw5ggkZ3BHJlHa27VcocqH5dSj015PUj9ZQ/MP3JXTDqN0vlevYXVMoCSzd6uG7nwO3YuRIiy7tos7oAAA"
+ },
  "bone-meal": {
   "width": 790,
   "height": 900,

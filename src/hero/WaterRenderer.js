@@ -245,8 +245,8 @@ export class WaterRenderer {
     const L = this.L;
     if (!L) return;
     // a deep crater, then a ring of raised water round it
-    this.drops.push({ x: 0, z: 0, r: 1.05, s: -1.6 });
-    this.drops.push({ x: 0, z: 0, r: 0.45, s: 0.6 });
+    this.drops.push({ x: 0, z: 0, r: 1.15, s: -2.3 });
+    this.drops.push({ x: 0, z: 0, r: 0.5, s: 0.9 });
   }
 
   // ---------- layout ----------
@@ -319,7 +319,7 @@ export class WaterRenderer {
     for (let i = 0; i < steps; i++) {
       this.pass(this.progSim, (u) => {
         gl.uniform2f(u.uTexel, 1 / N, 1 / N);
-        gl.uniform1f(u.uDamp, 0.994);
+        gl.uniform1f(u.uDamp, 0.9965);
       });
     }
   }
@@ -352,7 +352,7 @@ export class WaterRenderer {
 
   feedSplash(t) {
     if (!this.splash.length || t < 0) return;
-    for (const l of landings(this.splash, this.lastSplashT, t)) this.drops.push({ x: l.x, z: l.z, r: Math.max(0.12, l.r * 3), s: -0.18 });
+    for (const l of landings(this.splash, this.lastSplashT, t)) this.drops.push({ x: l.x, z: l.z, r: Math.max(0.14, l.r * 3.4), s: -0.28 });
     this.lastSplashT = t;
     if (t > 3) this.splash = [];
   }
@@ -362,7 +362,7 @@ export class WaterRenderer {
     const now = this.now();
     if (now - this.lastBubble < (this.lite ? 260 : 140)) return;
     this.lastBubble = now;
-    this.drops.push({ x: (Math.random() - 0.5) * 1.3, z: (Math.random() - 0.5) * 0.8, r: 0.1, s: 0.05 });
+    this.drops.push({ x: (Math.random() - 0.5) * 1.3, z: (Math.random() - 0.5) * 0.8, r: 0.12, s: 0.08 });
   }
 
   render() {

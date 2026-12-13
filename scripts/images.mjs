@@ -22,6 +22,10 @@ const AVIF = true;
 const SOURCES = {
   // Our own photos (Facebook page)
   'pack-phosphate': { file: 'facebook/agri-mal-organic-phosphate-1kg.jpg' },
+  // Mock-ups made from the phosphate packet photo (bag recoloured, product name changed).
+  // Replace with real photos of these packs when they exist.
+  'pack-carbon': { file: 'packs/agri-mal-organic-carbon-1kg.jpg' },
+  'pack-bonemeal': { file: 'packs/agri-mal-organic-bone-1kg.jpg' },
   'bone-meal': { file: 'facebook/raw-bone-material-1.jpg', crop: [70, 420, 790, 900] },
   'bone-meal-2': { file: 'facebook/raw-bone-material-2.jpg', crop: [70, 520, 790, 800] },
   'site-aerial': { file: 'facebook/brochure-aerial-site-contacts.jpg', crop: [200, 48, 506, 596] },

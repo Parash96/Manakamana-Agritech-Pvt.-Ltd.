@@ -75,8 +75,8 @@
       linear-gradient(0deg, rgb(12 12 8 / .75) 0%, rgb(12 12 8 / .35) 22%, transparent 36%);
   }
 }
-.hero-emblem { left: var(--emblem-x); top: var(--emblem-y); width: clamp(8.5rem, 14vw, 13rem); aspect-ratio: 1; translate: -50% -50%; }
-@media (max-width: 1023px) { .hero-emblem { width: clamp(6.5rem, 30vw, 9rem); } }
+.hero-emblem { left: var(--emblem-x); top: var(--emblem-y); width: clamp(10.5rem, 18vw, 17rem); aspect-ratio: 1; translate: -50% -50%; }
+@media (max-width: 1023px) { .hero-emblem { width: clamp(8rem, 38vw, 11.5rem); } }
 .hero-emblem.is-hovering { animation: hero-hover 4.2s ease-in-out infinite; }
 @keyframes hero-hover { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
 .hero-roots { left: calc(var(--emblem-x) - 60vw); width: 120vw; top: var(--impact-y); height: calc(100% - var(--impact-y)); }
@@ -185,9 +185,9 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Hand-off: the canvas (which draws the same photograph below the shoreline) fades in; the HTML
    emblem stays until the shader's emblem is fully visible, then steps out (same position). */
-.water-canvas { opacity: 0; transition: opacity .9s var(--ease-out-soft); }
+.water-canvas { opacity: 0; transition: opacity .12s linear; }
 [data-canvas-ready] .water-canvas { opacity: 1; }
-[data-hero-emblem] { transition: opacity 0s linear .9s; }
+[data-hero-emblem] { transition: opacity 0s linear .12s; }
 
 
 /* The before/after range input is invisible (it covers the photo); show its focus on the frame. */

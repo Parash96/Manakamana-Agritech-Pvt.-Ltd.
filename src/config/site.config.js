@@ -216,7 +216,8 @@ const products = [
   },
   {
     id: 'carbon',
-    image: 'compost',
+    image: 'pack-carbon',
+    imageFit: 'contain', // packshot: show the whole bag
     name: { en: 'Organic Carbon Fertilizer', ne: 'अर्गानिक कार्बन मल' },
     brandName: { en: 'Manakamana Agri Mal Carbon', ne: 'मनकामना एग्रीमल कार्बन' },
     short: { en: 'Raises soil organic carbon, structure, water holding and microbial life.', ne: 'माटोको जैविक कार्बन, बनोट, पानी थाम्ने क्षमता र सूक्ष्म जीवाणु बढाउँछ।' },
@@ -254,7 +255,8 @@ const products = [
   },
   {
     id: 'bonemeal',
-    image: 'bone-meal',
+    image: 'pack-bonemeal',
+    imageFit: 'contain', // packshot: show the whole bag
     name: { en: 'Bone Meal', ne: 'बोन मिल (हड्डीको धुलो)' },
     brandName: { en: 'Manakamana Bone Meal', ne: 'मनकामना बोन मिल' },
     short: { en: 'Natural phosphorus and calcium, slow-release, great for vegetables, fruits and flowers.', ne: 'प्राकृतिक फस्फोरस र क्याल्सियम, बिस्तारै घुल्ने, तरकारी, फलफूल र फूलका लागि उत्तम।' },
@@ -625,6 +627,8 @@ const checkout = {
 // ---------------------------------------------------------------------------
 const images = {
   'pack-phosphate': { source: 'client', alt: { en: 'Manakamana Agri Mal organic phosphate 1 kg pack', ne: 'मनकामना एग्री मल अर्गानिक फस्फेट १ केजी प्याकेट' } },
+  'pack-carbon': { source: 'client', alt: { en: 'Manakamana Agri Mal organic carbon 1 kg pack', ne: 'मनकामना एग्री मल अर्गानिक कार्बन १ केजी प्याकेट' } },
+  'pack-bonemeal': { source: 'client', alt: { en: 'Manakamana Agri Mal organic bone meal 1 kg pack', ne: 'मनकामना एग्री मल अर्गानिक बोन मिल १ केजी प्याकेट' } },
   'bone-meal': { source: 'client', alt: { en: 'Crushed bone raw material for bone meal', ne: 'बोन मिलका लागि कुटिएको हड्डीको कच्चा पदार्थ' } },
   'bone-meal-2': { source: 'client', alt: { en: 'Close-up of processed bone pieces', ne: 'प्रशोधित हड्डीका टुक्राहरू नजिकबाट' } },
   'site-aerial': { source: 'client', alt: { en: 'Aerial view of the Manakamana Agritech site among fields and ponds in Dibyanagar', ne: 'दिव्यनगरका खेत र पोखरीबीच मनकामना एग्रीटेक उत्पादन स्थलको हवाई दृश्य' } },

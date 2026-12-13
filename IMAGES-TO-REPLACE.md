@@ -27,7 +27,7 @@ They are credited in the footer. Replace each with your own photo when you can: 
 
 ## Photos we would most like from you
 
-- **Organic Carbon and Bone Meal packs** (product cards currently show compost and raw bone material)
+- **Organic Carbon and Bone Meal packs** (product cards currently show mock-ups made from the phosphate packet photo: `source-assets/packs/`)
 - **The original aerial photo of the Dibyanagar site** (the site uses a photo of the brochure page, so it is small)
 - **Your team and the production floor**
 - **Farmers using Manakamana fertilizer** (with their permission). These would also unlock the testimonials section.

@@ -126,7 +126,7 @@ void main() {
   float base0 = lum(photo(p));
   float wet = smoothstep(0.05, 0.2, base0);          // bright = open water reflecting the sky; dark = mud
 
-  vec2 slope = windSlope(w, uTime) * (0.55 + 0.45 * wet);
+  vec2 slope = windSlope(w, uTime) * (0.55 + 0.45 * wet) * 1.45;
   // impact ripples from the height field
   vec2 suv = (w - uDomain.xy) / uDomain.z * 0.5 + 0.5;
   float hgt = 0.0;
@@ -138,7 +138,7 @@ void main() {
     hgt = texture2D(uSim, suv).r;
     vec2 e2 = min(suv, 1.0 - suv);
     float fadeEdge = smoothstep(0.0, 0.12, min(e2.x, e2.y));
-    slope += vec2(hr - hl, hu - hd) * 0.9 * fadeEdge;
+    slope += vec2(hr - hl, hu - hd) * 1.35 * fadeEdge;
   }
   vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
 
@@ -153,7 +153,7 @@ void main() {
   rp.y = clamp(rp.y, uCover.y + 2.0, uWaterY - 2.0);
   vec3 sky = photo(rp);
   float tilt = length(slope);
-  float fres = clamp(smoothstep(0.02, 0.35, tilt) * 0.55, 0.0, 0.55) * wet;
+  float fres = clamp(smoothstep(0.02, 0.3, tilt) * 0.7, 0.0, 0.7) * wet;
   col = mix(col, sky * 1.05, fres);
 
   // sun glints
