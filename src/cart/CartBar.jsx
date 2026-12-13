@@ -25,6 +25,16 @@ export default function CartBar() {
   const [pulsing, setPulsing] = useState(false);
   const timers = useRef([]);
   const { ui, totals } = cart;
+  // Phones: the full bar would sit on section headings, so it shows only while it has news.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 639px)');
+    if (!mq) return undefined;
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
 
   useEffect(() => {
     if (!ui.pulse || !ui.lastAdded) return undefined;
@@ -47,12 +57,12 @@ export default function CartBar() {
     <div className="cart-bar-slot pointer-events-none fixed top-[5.25rem] right-0 z-40 sm:top-[5.75rem]">
       {/* announced for screen readers even when the bar is minimised */}
       <p className="sr-only" role="status" aria-live="polite">{note}</p>
-      {visible && (ui.min ? (
+      {visible && (ui.min || (phone && !note) ? (
         <button
           type="button"
-          onClick={cart.expand}
+          onClick={phone ? cart.open : cart.expand}
           className={`cart-pill pointer-events-auto mr-[var(--wrap-pad,1rem)] flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-ground shadow-lg ${pulsing ? 'is-pulsing' : ''}`}
-          aria-label={t(c.expand, { items, total })}
+          aria-label={phone ? t(c.headerLabel, { n: formatNumber(totals.count, lang) }) : t(c.expand, { items, total })}
         >
           <ShoppingBasket className="h-4 w-4" aria-hidden="true" />
           <span className="tabular-nums">{formatNumber(totals.count, lang)}</span>
