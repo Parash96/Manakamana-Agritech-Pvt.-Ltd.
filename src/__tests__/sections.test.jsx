@@ -48,7 +48,7 @@ test('why organic: comparison table and a native (keyboard-operable) before/afte
   wrap(<WhyOrganic />);
   expect(screen.getByRole('table')).toBeInTheDocument();
   expect(screen.getAllByRole('row')).toHaveLength(site.whyOrganic.rows.length + 1);
-  const slider = screen.getByRole('slider', { name: 'Compare soil before and after' });
+  const slider = screen.getByRole('slider', { name: 'Compare barren and fertile land' });
   expect(slider).toHaveValue('50');
   expect(slider).toHaveAttribute('type', 'range'); // browsers give native arrow-key control
   fireEvent.change(slider, { target: { value: '70' } });

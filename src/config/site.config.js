@@ -295,7 +295,7 @@ const productsSection = {
   listLabel: { en: 'Product types', ne: 'उत्पादनका प्रकार' },
   bulk: {
     id: 'bulk',
-    image: 'fertile-field',
+    image: 'paddy-wide',
     name: { en: 'Bulk & institutional orders', ne: 'थोक र संस्थागत अर्डर' },
     short: { en: 'For dealers, distributors, cooperatives and large farms, sent out across Nepal.', ne: 'डिलर, वितरक, सहकारी र ठूला फार्मका लागि, नेपालभर पठाइन्छ।' },
     cta: { en: 'Ask for a bulk quote', ne: 'थोक मूल्य सोध्नुहोस्' },
@@ -637,7 +637,10 @@ const images = {
   paddy: { source: 'stand-in', alt: { en: 'Green rice paddy fields', ne: 'हरियो धानखेत' } },
   'vegetable-farm': { source: 'stand-in', alt: { en: 'Rows of vegetables growing on a farm', ne: 'खेतमा लहरै फलेका तरकारी' } },
   'farmer-field': { source: 'stand-in', alt: { en: 'Farmer working in a green field', ne: 'हरियो खेतमा काम गर्दै किसान' } },
-  'soil-before': { source: 'stand-in', alt: { en: 'Pale, compacted soil', ne: 'फिक्का, कडा माटो' } },
+  'hero-terai': { source: 'stand-in', alt: { en: 'Sunset over flooded paddy fields in the Terai, Nepal', ne: 'नेपालको तराईमा पानी भरिएको धानखेतमाथि सूर्यास्त' } },
+  'barren-land': { source: 'stand-in', alt: { en: 'Dry, cracked, barren farmland', ne: 'सुक्खा, चिरा परेको बाँझो खेत' } },
+  'fertile-field': { source: 'stand-in', alt: { en: 'A lush field of young green paddy', ne: 'हरियो धानले ढाकिएको उर्वर खेत' } },
+  'paddy-wide': { source: 'stand-in', alt: { en: 'Wide green paddy fields on a large farm', ne: 'ठूलो फार्मको फराकिलो हरियो धानखेत' } },
   'soil-after': { source: 'stand-in', alt: { en: 'Dark, crumbly soil full of life', ne: 'जीवनले भरिएको कालो, खुकुलो माटो' } },
 };
 

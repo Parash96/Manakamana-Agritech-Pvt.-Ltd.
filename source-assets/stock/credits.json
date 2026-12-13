@@ -20,16 +20,6 @@
   "source": "Wikimedia Commons"
  },
  {
-  "name": "soil-before",
-  "id": "f194292527",
-  "title": "Dry cracked soil ground",
-  "by": "Ibrahim Achiri",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Dry_cracked_soil_ground.jpg",
-  "source": "Wikimedia Commons"
- },
- {
   "name": "soil-after",
   "id": "f17150474",
   "title": "Germination and humus",
@@ -98,5 +88,49 @@
   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Earthworms_are_vital_to_soil_health_because_they_transport_nutrients_and_minerals_from_below_to_the_surface_via_their_waste,_and_their_tunnels_aerate_the_ground._(25111546355).jpg",
   "source": "Wikimedia Commons"
+ },
+ {
+  "name": "hero-terai",
+  "id": "f35332570",
+  "title": "Sunset in Terai, Nepal",
+  "by": "Manu karki",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunset_in_Terai,_Nepal.jpg",
+  "source": "Wikimedia Commons",
+  "adapted": "resized"
+ },
+ {
+  "name": "barren-land",
+  "id": "f35482082",
+  "title": "CSIRO ScienceImage 4405 Cracked soil at Chowilla SA",
+  "by": "Willem van Aken, CSIRO",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_4405_Cracked_soil_at_Chowilla_SA.jpg",
+  "source": "Wikimedia Commons",
+  "adapted": "resized"
+ },
+ {
+  "name": "fertile-field",
+  "id": "f69509989",
+  "title": "Lush Paddy Fields (7567529760)",
+  "by": "shankar s.",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lush_Paddy_Fields_(7567529760).jpg",
+  "source": "Wikimedia Commons",
+  "adapted": "resized/cropped"
+ },
+ {
+  "name": "paddy-wide",
+  "id": "f170633911",
+  "title": "Green Paddy Field in Andhra Pradesh",
+  "by": "Saishna96",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Green_Paddy_Field_in_Andhra_Pradesh.jpg",
+  "source": "Wikimedia Commons",
+  "adapted": "resized"
  }
 ]

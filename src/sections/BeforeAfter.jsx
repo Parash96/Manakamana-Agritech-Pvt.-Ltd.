@@ -9,7 +9,7 @@ import { prefersReducedMotion } from '../motion/prefersReducedMotion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Drag (or use arrow keys) to compare chemical-only vs organic-fed soil. Sweeps once on first view. */
+/** Drag (or use arrow keys) to compare barren land with a field of growing crops. Sweeps once on first view. */
 export default function BeforeAfter() {
   const { t } = useLang();
   const b = site.whyOrganic.beforeAfter;
@@ -33,10 +33,10 @@ export default function BeforeAfter() {
   return (
     <figure className="mt-16">
       <label htmlFor="before-after" className="mb-5 block font-display text-2xl font-semibold text-primary">{t(b.heading)}</label>
-      <div ref={frameRef} className="before-after relative aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] select-none md:aspect-[16/8]">
-        <Img name="soil-before" sizes="(min-width: 1280px) 1200px, 100vw" className="absolute inset-0 h-full w-full object-cover" />
+      <div ref={frameRef} data-cursor="drag" className="before-after relative aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] select-none md:aspect-[16/8]">
+        <Img name="barren-land" sizes="(min-width: 1280px) 1200px, 100vw" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${value}%)` }}>
-          <Img name="soil-after" sizes="(min-width: 1280px) 1200px, 100vw" className="h-full w-full object-cover" />
+          <Img name="fertile-field" sizes="(min-width: 1280px) 1200px, 100vw" className="h-full w-full object-cover" />
         </div>
         <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-ground" style={{ left: `${value}%` }} aria-hidden="true">
           <span className="absolute top-1/2 left-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ground text-primary shadow-lg">

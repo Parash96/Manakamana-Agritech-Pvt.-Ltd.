@@ -44,7 +44,7 @@ fs.writeFileSync(path.join(dist, 'credits.html'), `<!doctype html>
 <style>body{font:17px/1.6 system-ui,sans-serif;background:#F4EDE6;color:#1A2A1E;max-width:44rem;margin:0 auto;padding:4rem 1.5rem}h1{color:#1E4D2B;line-height:1.1}a{color:#1E4D2B}li{padding:.6rem 0;border-bottom:1px solid #E3D8CC}a:focus-visible{outline:3px solid #1E4D2B;outline-offset:3px}</style></head>
 <body><p><a href="/">← Manakamana Agritech</a></p><h1>Photo credits</h1>
 <p>Our own photographs come from Manakamana Agritech. These stand-in photographs are from Wikimedia Commons, used under their licences:</p>
-<ul>${credits.map((c) => `<li><a href="${e(c.page)}">${e(c.by)}</a>, <a href="${e(c.licenceUrl)}">${e(c.licence)}</a></li>`).join('')}</ul></body></html>
+<ul>${credits.map((c) => `<li><a href="${e(c.page)}">${e(c.by)}</a>, <a href="${e(c.licenceUrl)}">${e(c.licence)}</a>${c.adapted ? ` (adapted: ${e(c.adapted)})` : ''}</li>`).join('')}</ul></body></html>
 `);
 fs.rmSync(path.join(ROOT, 'dist-ssr'), { recursive: true, force: true });
 console.log('sitemap.xml written');

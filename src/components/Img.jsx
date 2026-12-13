@@ -3,7 +3,7 @@ import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
 
 /**
- * Responsive WebP image from the pipeline (npm run images).
+ * Responsive image from the pipeline (npm run images): AVIF first, WebP fallback.
  * width/height are always set (no layout shift); lazy unless `priority`.
  * A tiny blurred preview shows while the real file loads.
  */
@@ -11,12 +11,12 @@ export default function Img({ name, sizes = '100vw', priority = false, className
   const { t } = useLang();
   const m = manifest[name];
   if (!m) throw new Error(`Unknown image "${name}" — run npm run images`);
-  const srcset = m.widths.map((w) => `/img/${name}-${w}.webp ${w}w`).join(', ');
+  const set = (ext) => m.widths.map((w) => `/img/${name}-${w}.${ext} ${w}w`).join(', ');
   const fallback = m.widths.find((w) => w >= 960) ?? m.widths.at(-1);
-  return (
+  const img = (
     <img
       src={`/img/${name}-${fallback}.webp`}
-      srcSet={srcset}
+      srcSet={set('webp')}
       sizes={sizes}
       width={m.width}
       height={m.height}
@@ -29,5 +29,12 @@ export default function Img({ name, sizes = '100vw', priority = false, className
       data-source={site.images[name]?.source}
       {...rest}
     />
+  );
+  if (!m.avif) return img;
+  return (
+    <picture className="contents">
+      <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
+      {img}
+    </picture>
   );
 }
