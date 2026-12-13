@@ -82,7 +82,7 @@ test('details open a dialog with benefits, crops, application and pack sizes; Es
   wrap();
   const btn = screen.getAllByRole('button', { name: /View details/ })[0];
   await user.click(btn);
-  const dialog = screen.getByRole('dialog', { name: 'Organic Phosphate Fertilizer' });
+  const dialog = await screen.findByRole('dialog', { name: 'Organic Phosphate Fertilizer' });
   expect(within(dialog).getByRole('heading', { name: 'Benefits' })).toBeInTheDocument();
   expect(within(dialog).getByRole('heading', { name: 'Suitable crops' })).toBeInTheDocument();
   expect(within(dialog).getByRole('heading', { name: 'How to apply' })).toBeInTheDocument();
@@ -98,7 +98,7 @@ test('unknown pack sizes say to ask us', async () => {
   const user = userEvent.setup();
   wrap();
   await user.click(screen.getAllByRole('button', { name: /View details/ })[2]);
-  expect(within(screen.getByRole('dialog')).getByText('Ask us for pack sizes')).toBeInTheDocument();
+  expect(within(await screen.findByRole('dialog')).getByText('Ask us for pack sizes')).toBeInTheDocument();
 });
 
 test('Inquire Now inside the dialog closes it and opens the chat', async () => {
@@ -106,7 +106,7 @@ test('Inquire Now inside the dialog closes it and opens the chat', async () => {
   const user = userEvent.setup();
   wrap();
   await user.click(screen.getAllByRole('button', { name: /View details/ })[2]);
-  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Inquire Now/ }));
+  await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /Inquire Now/ }));
   expect(spy).toHaveBeenCalledWith({ product: 'bonemeal' });
   expect(screen.queryByRole('dialog')).toBeNull();
   spy.mockRestore();

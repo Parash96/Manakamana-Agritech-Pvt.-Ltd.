@@ -47,7 +47,7 @@ test('the first add opens the drawer with the line, its subtotal and the estimat
   const user = userEvent.setup();
   page();
   await addPhosphate(user, 1);
-  const drawer = screen.getByRole('dialog', { name: 'Your cart' });
+  const drawer = await screen.findByRole('dialog', { name: 'Your cart' });
   expect(within(drawer).getByText('Organic Phosphate Fertilizer')).toBeInTheDocument();
   expect(within(drawer).getAllByText('Rs. 200').length).toBeGreaterThan(0);
   expect(within(drawer).getByText("Estimated total — we'll confirm price and delivery.")).toBeInTheDocument();
@@ -59,7 +59,7 @@ test('closing the drawer shows the status bar; a later add pulses it instead of 
   const user = userEvent.setup();
   page();
   await addPhosphate(user);
-  await user.click(screen.getByRole('button', { name: 'Close cart' }));
+  await user.click(await screen.findByRole('button', { name: 'Close cart' }));
   expect(screen.queryByRole('dialog')).toBeNull();
   const bar = screen.getByRole('region', { name: 'Cart summary' });
   expect(within(bar).getByText('1 item')).toBeInTheDocument();
@@ -77,24 +77,24 @@ test('the bar minimises to a pill and expands again; View cart reopens the drawe
   const user = userEvent.setup();
   page();
   await addPhosphate(user);
-  await user.click(screen.getByRole('button', { name: 'Close cart' }));
+  await user.click(await screen.findByRole('button', { name: 'Close cart' }));
   await user.click(screen.getByRole('button', { name: 'Minimise cart summary' }));
   expect(screen.queryByRole('region', { name: 'Cart summary' })).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Show cart summary: 1 item, Rs. 100' }));
   await user.click(screen.getByRole('button', { name: 'View cart' }));
-  expect(screen.getByRole('dialog', { name: 'Your cart' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: 'Your cart' })).toBeInTheDocument();
 });
 
 test('drawer: quantity steps and remove; the bar hides when the cart is empty', async () => {
   const user = userEvent.setup();
   page();
   await addPhosphate(user);
-  const drawer = screen.getByRole('dialog', { name: 'Your cart' });
+  const drawer = await screen.findByRole('dialog', { name: 'Your cart' });
   await user.click(within(drawer).getByRole('button', { name: 'One more Organic Phosphate Fertilizer' }));
   expect(within(drawer).getAllByText('Rs. 200').length).toBe(2);
   await user.click(within(drawer).getByRole('button', { name: 'Remove Organic Phosphate Fertilizer' }));
   expect(within(drawer).getByText('Your cart is empty.')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Close cart' }));
+  await user.click(await screen.findByRole('button', { name: 'Close cart' }));
   expect(screen.queryByRole('region', { name: 'Cart summary' })).toBeNull();
 });
 
@@ -103,8 +103,8 @@ test('checkout validates, opens WhatsApp with the order, and clears the cart onl
   const user = userEvent.setup();
   page();
   await addPhosphate(user);
-  await user.click(screen.getByRole('button', { name: 'Checkout' }));
-  const dlg = screen.getByRole('dialog', { name: 'Send your order' });
+  await user.click(await screen.findByRole('button', { name: 'Checkout' }));
+  const dlg = await screen.findByRole('dialog', { name: 'Send your order' });
   expect(screen.queryByRole('region', { name: 'Cart summary' })).toBeNull();
 
   await user.click(within(dlg).getByRole('button', { name: 'Send order on WhatsApp' }));

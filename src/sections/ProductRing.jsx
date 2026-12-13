@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
@@ -8,7 +8,8 @@ import { setAmbientLevel } from '../motion/ambientBus.js';
 import { motionEnv } from '../motion/cursorGate.js';
 import Img from '../components/Img.jsx';
 import AddToCart from '../cart/AddToCart.jsx';
-import ProductModal from './ProductModal.jsx';
+// The modal (and its table and add-to-cart) loads on first open.
+const ProductModal = lazy(() => import('./ProductModal.jsx'));
 
 /** Degrees between neighbouring cards: a small ring keeps its side cards facing the viewer. */
 const STEP = (n) => (n <= 4 ? 60 : n <= 6 ? 48 : 360 / n);
@@ -272,7 +273,11 @@ export default function ProductRing() {
           </div>
         </div>
       </div>
-      {current && <ProductModal product={current} onClose={() => setOpenId(null)} />}
+      {current && (
+        <Suspense fallback={null}>
+          <ProductModal product={current} onClose={() => setOpenId(null)} />
+        </Suspense>
+      )}
     </section>
   );
 }

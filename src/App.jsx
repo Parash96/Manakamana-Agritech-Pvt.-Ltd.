@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import site from './config/site.config.js';
 import { I18nProvider, langFromPath } from './i18n/I18nProvider.jsx';
 import { t } from './i18n/t.js';
@@ -19,11 +19,25 @@ import Testimonials from './sections/Testimonials.jsx';
 import FinalCta from './sections/FinalCta.jsx';
 import ChatWidget from './chat/ChatWidget.jsx';
 import { CartProvider } from './cart/CartProvider.jsx';
-import CartDrawer from './cart/CartDrawer.jsx';
+import { useOptionalCart } from './cart/CartProvider.jsx';
 import CartBar from './cart/CartBar.jsx';
-import Checkout from './cart/Checkout.jsx';
-import Ambient from './motion/Ambient.jsx';
-import Cursor from './motion/Cursor.jsx';
+import Deferred from './components/Deferred.jsx';
+
+// Not needed for the first paint: loaded when opened, or after hydration when idle.
+const CartDrawer = lazy(() => import('./cart/CartDrawer.jsx'));
+const Checkout = lazy(() => import('./cart/Checkout.jsx'));
+const Ambient = lazy(() => import('./motion/Ambient.jsx'));
+const Cursor = lazy(() => import('./motion/Cursor.jsx'));
+
+function CartPanels() {
+  const cart = useOptionalCart();
+  return (
+    <Suspense fallback={null}>
+      {cart?.ui.drawer && <CartDrawer />}
+      {cart?.ui.checkout && <Checkout />}
+    </Suspense>
+  );
+}
 
 /** The whole one-page site. `lang` comes from the URL (/ = en, /ne/ = ne). */
 export default function App({ lang = typeof window !== 'undefined' ? langFromPath(window.location.pathname) : 'en' }) {
@@ -48,12 +62,11 @@ export default function App({ lang = typeof window !== 'undefined' ? langFromPat
         <Contact />
       </main>
       <Footer />
-      <Ambient />
+      <Deferred><Ambient /></Deferred>
       <CartBar />
-      <CartDrawer />
-      <Checkout />
+      <CartPanels />
       <ChatWidget />
-      <Cursor />
+      <Deferred><Cursor /></Deferred>
       </CartProvider>
     </I18nProvider>
   );
