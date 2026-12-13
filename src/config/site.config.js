@@ -82,6 +82,19 @@ const hero = {
   headline: { en: 'Nourish the Soil. Naturally.', ne: 'माटोलाई पोषण दिऔँ, प्राकृतिक रूपमा।' },
   subhead: { en: '100% organic fertilizers made in Chitwan, Nepal.', ne: 'चितवन, नेपालमा बनेका शतप्रतिशत जैविक मल।' },
   cta: { en: 'Explore Products', ne: 'उत्पादनहरू हेर्नुहोस्' },
+  // First view: one line about the company and three quick facts (all from the copy below).
+  about: {
+    en: 'Manakamana Agritech makes organic phosphate, organic carbon and bone meal fertilizers in Dibyanagar, Chitwan, from manure, crop residue and natural minerals.',
+    ne: 'मनकामना एग्रीटेकले दिव्यनगर, चितवनमा गोबर, बालीका अवशेष र प्राकृतिक खनिजबाट अर्गानिक फस्फेट, अर्गानिक कार्बन र बोन मिल मल बनाउँछ।',
+  },
+  facts: [
+    { en: 'Crop-tested by NARC', ne: 'नार्कबाट बाली परीक्षण' },
+    { en: 'In use on farms for 6–7 years', ne: '६–७ वर्षदेखि खेतमा प्रयोग' },
+    { en: '100% organic, made in Chitwan', ne: 'शतप्रतिशत जैविक, चितवनमा निर्मित' },
+  ],
+  factsLabel: { en: 'Quick facts', ne: 'छोटो जानकारी' },
+  // Shown over the new soil once the roots have grown.
+  closing: { en: 'The strength of Manakamana Agri Mal, the growth of every harvest.', ne: 'मनकामना एग्री मलको शक्ति, कृषि उत्पादनमा उन्नति' },
   skipIntro: { en: 'Skip intro', ne: 'परिचय छोड्नुहोस्' },
   scrollCue: { en: 'Scroll', ne: 'तल जानुहोस्' },
 };
@@ -196,6 +209,11 @@ const products = [
       ],
     },
     packSizes: ['1 kg', '5 kg', '30 kg'],
+    // reference price — owner to confirm. NPR per pack, from retail listings of comparable
+    // phosphate-rich organic fertilizer in Nepal (PROM rock phosphate, Rs 100 per kg on dealayo.com).
+    // null = "Price on request" (no credible reference for a 30 kg bag).
+    priceIsReference: true,
+    packPrices: { '1 kg': 100, '5 kg': 500, '30 kg': null },
   },
   {
     id: 'carbon',
@@ -230,6 +248,10 @@ const products = [
       ],
     },
     packSizes: ['1 kg'], // TODO: confirm larger pack sizes
+    // reference price — owner to confirm. NPR per pack, from retail compost listings in Nepal
+    // (2 kg vermicompost listed at Rs 170 on daraz.com.np, about Rs 85 per kg).
+    priceIsReference: true,
+    packPrices: { '1 kg': 85 },
   },
   {
     id: 'bonemeal',
@@ -258,12 +280,33 @@ const products = [
       rows: [], // TODO: add application rates
     },
     packSizes: 'TODO',
+    // Pack sizes unknown → the cart offers one "Standard pack" priced on request.
+    priceIsReference: true,
+    packPrices: {},
   },
 ];
 const productsSection = {
   eyebrow: { en: 'Our products', ne: 'हाम्रा उत्पादन' },
   heading: { en: 'Three fertilizers. One healthier field.', ne: 'तीन मल, एउटा स्वस्थ खेत।' },
+  lead: {
+    en: 'Turn the ring with your mouse wheel, a swipe or the arrow keys. Each card is one product type.',
+    ne: 'माउस ह्विल, स्वाइप वा एरो कीले रिङ घुमाउनुहोस्। हरेक कार्ड एउटा उत्पादन हो।',
+  },
+  listLabel: { en: 'Product types', ne: 'उत्पादनका प्रकार' },
+  bulk: {
+    id: 'bulk',
+    image: 'fertile-field',
+    name: { en: 'Bulk & institutional orders', ne: 'थोक र संस्थागत अर्डर' },
+    short: { en: 'For dealers, distributors, cooperatives and large farms, sent out across Nepal.', ne: 'डिलर, वितरक, सहकारी र ठूला फार्मका लागि, नेपालभर पठाइन्छ।' },
+    cta: { en: 'Ask for a bulk quote', ne: 'थोक मूल्य सोध्नुहोस्' },
+  },
   viewDetails: { en: 'View details', ne: 'विस्तृत हेर्नुहोस्' },
+  addToCart: { en: 'Add to cart', ne: 'कार्टमा राख्नुहोस्' },
+  packLabel: { en: 'Pack size', ne: 'प्याकेट साइज' },
+  qtyLabel: { en: 'Quantity', ne: 'परिमाण' },
+  standardPack: { en: 'Standard pack', ne: 'सामान्य प्याकेट' },
+  priceOnRequest: { en: 'Price on request', ne: 'मूल्य सोध्नुहोस्' },
+  referencePrice: { en: 'Indicative price, confirmed on order', ne: 'अनुमानित मूल्य, अर्डरमा पक्का गरिन्छ' },
   inquire: { en: 'Inquire Now', ne: 'अहिले सोध्नुहोस्' },
   close: { en: 'Close', ne: 'बन्द गर्नुहोस्' },
   labels: {
@@ -324,10 +367,10 @@ const whyOrganic = {
     { aspect: { en: 'Supply', ne: 'आपूर्ति' }, organic: { en: 'Made in Chitwan', ne: 'चितवनमै उत्पादन' }, chemical: { en: 'Imported, often short at planting time', ne: 'आयातित, रोप्ने बेला प्रायः अभाव' } },
   ],
   beforeAfter: {
-    heading: { en: 'Drag to see the difference in the soil.', ne: 'माटोमा भिन्नता हेर्न तान्नुहोस्।' },
-    before: { en: 'Chemical-only soil: pale, hard, lifeless', ne: 'रासायनिक मल मात्र: फिक्का, कडा, निर्जीव माटो' },
-    after: { en: 'Organic-fed soil: dark, crumbly, alive', ne: 'जैविक मल: कालो, खुकुलो, जीवित माटो' },
-    sliderLabel: { en: 'Compare soil before and after', ne: 'अघि र पछिको माटो तुलना गर्नुहोस्' },
+    heading: { en: 'Drag to see barren land turn into a growing field.', ne: 'बाँझो जमिन हरियो खेतमा बदलिएको हेर्न तान्नुहोस्।' },
+    before: { en: 'Barren: dry, cracked, lifeless land', ne: 'बाँझो: सुक्खा, चिरा परेको, निर्जीव जमिन' },
+    after: { en: 'Fertile: a green field of growing crops', ne: 'उर्वर: बाली लहलहाउँदै गरेको हरियो खेत' },
+    sliderLabel: { en: 'Compare barren and fertile land', ne: 'बाँझो र उर्वर जमिन तुलना गर्नुहोस्' },
   },
 };
 
@@ -503,6 +546,80 @@ const chat = {
 };
 
 // ---------------------------------------------------------------------------
+// Cart & checkout. There is no online payment: the order is sent to our team
+// on WhatsApp (or by phone / email) and we confirm the price and delivery.
+// ---------------------------------------------------------------------------
+const cart = {
+  title: { en: 'Your cart', ne: 'तपाईंको कार्ट' },
+  open: { en: 'Open cart', ne: 'कार्ट खोल्नुहोस्' },
+  headerLabel: { en: 'Cart, {n} items', ne: 'कार्ट, {n} वस्तु' },
+  close: { en: 'Close cart', ne: 'कार्ट बन्द गर्नुहोस्' },
+  empty: { en: 'Your cart is empty.', ne: 'तपाईंको कार्ट खाली छ।' },
+  browse: { en: 'Browse products', ne: 'उत्पादन हेर्नुहोस्' },
+  oneItem: { en: '1 item', ne: '१ वस्तु' },
+  items: { en: '{n} items', ne: '{n} वस्तु' },
+  each: { en: 'each', ne: 'प्रति' },
+  increase: { en: 'One more {name}', ne: '{name} एउटा थप्नुहोस्' },
+  decrease: { en: 'One less {name}', ne: '{name} एउटा घटाउनुहोस्' },
+  remove: { en: 'Remove {name}', ne: '{name} हटाउनुहोस्' },
+  quantity: { en: 'Quantity', ne: 'परिमाण' },
+  estimatedTotal: { en: 'Estimated total', ne: 'अनुमानित जम्मा' },
+  confirmNote: { en: "Estimated total — we'll confirm price and delivery.", ne: 'अनुमानित जम्मा — मूल्य र ढुवानी हामी पक्का गर्छौँ।' },
+  unpricedNote: { en: '+ items priced on confirmation', ne: '+ केही वस्तुको मूल्य सोधेर पक्का गरिन्छ' },
+  checkout: { en: 'Checkout', ne: 'अर्डर गर्नुहोस्' },
+  view: { en: 'View cart', ne: 'कार्ट हेर्नुहोस्' },
+  added: { en: '+ {name} added', ne: '+ {name} थपियो' },
+  barLabel: { en: 'Cart summary', ne: 'कार्टको सारांश' },
+  minimise: { en: 'Minimise cart summary', ne: 'कार्ट सारांश सानो पार्नुहोस्' },
+  expand: { en: 'Show cart summary: {items}, {total}', ne: 'कार्ट सारांश देखाउनुहोस्: {items}, {total}' },
+  currency: { en: 'Rs.', ne: 'रु.' },
+};
+
+const checkout = {
+  title: { en: 'Send your order', ne: 'अर्डर पठाउनुहोस्' },
+  intro: {
+    en: 'No online payment. Your order goes to our team on WhatsApp and we call you to confirm the price and delivery.',
+    ne: 'अनलाइन भुक्तानी छैन। तपाईंको अर्डर ह्वाट्सएपमार्फत हाम्रो टोलीमा पुग्छ र मूल्य तथा ढुवानी पक्का गर्न हामी फोन गर्छौँ।',
+  },
+  back: { en: 'Back to cart', ne: 'कार्टमा फर्कनुहोस्' },
+  close: { en: 'Close checkout', ne: 'अर्डर फारम बन्द गर्नुहोस्' },
+  summary: { en: 'Order summary', ne: 'अर्डरको सारांश' },
+  name: { en: 'Your name', ne: 'तपाईंको नाम' },
+  phone: { en: 'Mobile number', ne: 'मोबाइल नम्बर' },
+  phoneHint: { en: 'For example 98XXXXXXXX', ne: 'जस्तै ९८XXXXXXXX' },
+  address: { en: 'Delivery address', ne: 'ढुवानी ठेगाना' },
+  addressHint: { en: 'Tole, ward, municipality', ne: 'टोल, वडा, नगरपालिका' },
+  district: { en: 'District', ne: 'जिल्ला' },
+  note: { en: 'Note (optional)', ne: 'टिप्पणी (ऐच्छिक)' },
+  send: { en: 'Send order on WhatsApp', ne: 'ह्वाट्सएपमा अर्डर पठाउनुहोस्' },
+  orCall: { en: 'Or call {phone}', ne: 'वा {phone} मा फोन गर्नुहोस्' },
+  email: { en: 'Email the order', ne: 'इमेलमा अर्डर पठाउनुहोस्' },
+  copy: { en: 'Copy order text', ne: 'अर्डरको पाठ कपी गर्नुहोस्' },
+  copied: { en: 'Order text copied', ne: 'अर्डरको पाठ कपी भयो' },
+  confirmQuestion: { en: 'Did your order message go through?', ne: 'तपाईंको अर्डर सन्देश पठाइयो?' },
+  confirmYes: { en: 'Yes, I sent it. Clear my cart', ne: 'हो, पठाएँ। कार्ट खाली गर्नुहोस्' },
+  confirmNo: { en: 'Not yet', ne: 'अझै छैन' },
+  done: { en: 'Thank you! Our team will call you to confirm your order.', ne: 'धन्यवाद! अर्डर पक्का गर्न हाम्रो टोलीले फोन गर्नेछ।' },
+  errors: {
+    required: { en: 'Please fill this in.', ne: 'कृपया यो भर्नुहोस्।' },
+    phone: { en: 'Please enter a Nepali mobile number, e.g. 98XXXXXXXX.', ne: 'कृपया नेपाली मोबाइल नम्बर लेख्नुहोस्, जस्तै ९८XXXXXXXX।' },
+  },
+  // The order message (sent in the page language, product names in both).
+  message: {
+    title: { en: 'New order from the website', ne: 'वेबसाइटबाट नयाँ अर्डर' },
+    items: { en: 'Items', ne: 'सामान' },
+    total: { en: 'Estimated total', ne: 'अनुमानित जम्मा' },
+    confirm: { en: 'Please confirm the price and delivery.', ne: 'कृपया मूल्य र ढुवानी पक्का गरिदिनुहोस्।' },
+    name: { en: 'Name', ne: 'नाम' },
+    phone: { en: 'Phone', ne: 'फोन' },
+    address: { en: 'Address', ne: 'ठेगाना' },
+    district: { en: 'District', ne: 'जिल्ला' },
+    note: { en: 'Note', ne: 'टिप्पणी' },
+    subject: { en: 'New order from the website', ne: 'वेबसाइटबाट नयाँ अर्डर' },
+  },
+};
+
+// ---------------------------------------------------------------------------
 // Images: name → alt text. Files are produced by `npm run images` from
 // source-assets/. "client" = our own photo; "stand-in" = licensed stock to
 // replace with our own photo later (see IMAGES-TO-REPLACE.md).
@@ -526,6 +643,6 @@ const images = {
 
 const site = {
   contact, seo, nav, hero, problem, solution, features, featuresSection, products, productsSection,
-  about, whyOrganic, gallery, testimonials, finalCta, contactSection, footer, chat, images,
+  about, whyOrganic, gallery, testimonials, finalCta, contactSection, footer, chat, cart, checkout, images,
 };
 export default site;
