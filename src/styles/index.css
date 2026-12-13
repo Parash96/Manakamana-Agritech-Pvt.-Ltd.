@@ -48,8 +48,8 @@
 @utility wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
 
 /* ---------- Hero (v2): photograph + WebGL water + light shafts ---------- */
-.hero { --water-y: 67svh; --emblem-x: 75%; --emblem-y: 40svh; --impact-y: 80svh; --closing-y: 86svh; --sun-x: 50%; --sun-y: 34svh; }
-@media (max-width: 1023px) { .hero { --emblem-x: 50%; --emblem-y: 50svh; --closing-y: 66svh; } }
+.hero { --water-y: 67svh; --emblem-x: 75cqw; --emblem-y: 40svh; --impact-y: 80svh; --closing-y: 86svh; --sun-x: 50%; --sun-y: 34svh; }
+@media (max-width: 1023px) { .hero { --emblem-x: 50cqw; --emblem-y: 50svh; --closing-y: 66svh; } }
 /* the photograph, the water canvas and the roots drift together, very slowly */
 .hero-scene { transform-origin: 50% 60%; animation: hero-drift 38s ease-in-out infinite alternate; }
 @keyframes hero-drift { from { transform: scale(1.0) translate3d(0, 0, 0); } to { transform: scale(1.045) translate3d(-0.8%, -0.6%, 0); } }
@@ -75,13 +75,15 @@
       linear-gradient(0deg, rgb(12 12 8 / .75) 0%, rgb(12 12 8 / .35) 22%, transparent 36%);
   }
 }
-.hero-emblem { left: var(--emblem-x); top: var(--emblem-y); width: clamp(10.5rem, 18vw, 17rem); aspect-ratio: 1; translate: -50% -50%; }
+.hero-emblem { left: 0; top: 0; width: clamp(10.5rem, 18vw, 17rem); aspect-ratio: 1; translate: calc(var(--emblem-x) - 50%) calc(var(--emblem-y) - 50%); }
 @media (max-width: 1023px) { .hero-emblem { width: clamp(8rem, 38vw, 11.5rem); } }
 .hero-emblem.is-hovering { animation: hero-hover 4.2s ease-in-out infinite; }
 @keyframes hero-hover { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
 /* placed by transform, not top/left: the scene geometry settles after hydration and a moving box would count as a layout shift */
 .hero-roots { left: 0; top: 0; width: 120vw; height: calc(100% - var(--impact-y)); translate: calc(var(--emblem-x) - 60vw) var(--impact-y); }
-.hero-closing { left: min(var(--emblem-x), calc(100% - min(21rem, 46vw) - 1.25rem)); top: var(--closing-y); transform: translateX(-50%); text-shadow: 0 2px 18px rgb(0 0 0 / .55); }
+.hero { container-type: inline-size; }
+/* the closing line too is placed by translate (cqw = the hero's width), so it settles without a layout shift */
+.hero-closing { left: 0; top: 0; translate: min(var(--emblem-x), calc(100cqw - min(21rem, 46vw) - 1.25rem)) var(--closing-y); transform: translateX(-50%); text-shadow: 0 2px 18px rgb(0 0 0 / .55); }
 .hero h1, .hero-about, .hero-kicker { text-shadow: 0 2px 22px rgb(0 0 0 / .35); }
 /* entrance, once on load */
 .hero [data-enter] { animation: hero-enter .9s var(--ease-out-soft) both; }
