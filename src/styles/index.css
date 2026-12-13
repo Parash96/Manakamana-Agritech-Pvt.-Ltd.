@@ -79,7 +79,8 @@
 @media (max-width: 1023px) { .hero-emblem { width: clamp(8rem, 38vw, 11.5rem); } }
 .hero-emblem.is-hovering { animation: hero-hover 4.2s ease-in-out infinite; }
 @keyframes hero-hover { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
-.hero-roots { left: calc(var(--emblem-x) - 60vw); width: 120vw; top: var(--impact-y); height: calc(100% - var(--impact-y)); }
+/* placed by transform, not top/left: the scene geometry settles after hydration and a moving box would count as a layout shift */
+.hero-roots { left: 0; top: 0; width: 120vw; height: calc(100% - var(--impact-y)); translate: calc(var(--emblem-x) - 60vw) var(--impact-y); }
 .hero-closing { left: min(var(--emblem-x), calc(100% - min(21rem, 46vw) - 1.25rem)); top: var(--closing-y); transform: translateX(-50%); text-shadow: 0 2px 18px rgb(0 0 0 / .55); }
 .hero h1, .hero-about, .hero-kicker { text-shadow: 0 2px 22px rgb(0 0 0 / .35); }
 /* entrance, once on load */

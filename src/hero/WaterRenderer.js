@@ -32,7 +32,7 @@ export class WaterRenderer {
     this.running = false;
     this.lostCallbacks = [];
     this.readyCallbacks = [];
-    this.pending = 3; // emblem, photo, soil
+    this.pending = 4; // shaders, emblem, photo, soil
     this.t0 = performance.now();
     this.quality = 1;
     this.frameTimes = [];
@@ -46,7 +46,10 @@ export class WaterRenderer {
     this.timeScale = timeScale;
     this.simAcc = 0;
 
-    const opts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
+    // default power: high-performance would wake a discrete GPU on dual-GPU laptops (about a
+    // second of blocked main thread while it switches, and battery) for a shader the integrated
+    // GPU draws comfortably; quality still adapts to the frame time.
+    const opts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'default' };
     let gl = canvas.getContext('webgl2', opts);
     this.gl2 = !!gl;
     if (!gl) gl = canvas.getContext('webgl', opts);
@@ -60,10 +63,17 @@ export class WaterRenderer {
       this.lostCallbacks.forEach((cb) => cb());
     }));
 
-    this.progSim = this.program(quadVert, simFrag);
-    this.progDrop = this.program(quadVert, dropFrag);
-    this.progWater = this.program(quadVert, waterFrag);
-    this.progPart = this.program(particleVert, particleFrag);
+    // Shaders compile without blocking the page: with KHR_parallel_shader_compile the driver
+    // works on its own thread and we poll; without it each program is finished in its own task,
+    // so no single long task holds up input (the water starts while the page is still idle).
+    this.parallel = gl.getExtension('KHR_parallel_shader_compile');
+    this.compiling = [
+      ['progSim', this.startProgram(quadVert, simFrag)],
+      ['progDrop', this.startProgram(quadVert, dropFrag)],
+      ['progWater', this.startProgram(quadVert, waterFrag)],
+      ['progPart', this.startProgram(particleVert, particleFrag)],
+    ];
+    this.finishPrograms();
 
     this.quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
@@ -97,20 +107,51 @@ export class WaterRenderer {
     }
   }
 
-  program(vs, fs) {
+  startProgram(vs, fs) {
     const gl = this.gl;
     const compile = (type, src) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader compile failed');
-      return s;
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
     };
     const p = gl.createProgram();
-    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    const v = compile(gl.VERTEX_SHADER, vs);
+    const f = compile(gl.FRAGMENT_SHADER, fs);
+    gl.attachShader(p, v);
+    gl.attachShader(p, f);
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link failed');
+    return { p, v, f };
+  }
+
+  finishPrograms() {
+    if (this.disposed) return;
+    const gl = this.gl;
+    const next = () => setTimeout(() => this.finishPrograms(), this.parallel ? 16 : 0);
+    if (this.parallel && !this.compiling.every(([, c]) => gl.getProgramParameter(c.p, this.parallel.COMPLETION_STATUS_KHR))) {
+      next();
+      return;
+    }
+    // one program per task when the driver compiles on this thread
+    const [name, c] = this.compiling.shift();
+    try {
+      this[name] = this.program(c);
+    } catch (err) {
+      this.fail(err.message);
+      return;
+    }
+    if (this.compiling.length) next();
+    else this.loaded();
+  }
+
+  program({ p, v, f }) {
+    const gl = this.gl;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      const log = gl.getShaderInfoLog(f) || gl.getShaderInfoLog(v) || gl.getProgramInfoLog(p);
+      throw new Error(log || 'shader link failed');
+    }
+    gl.deleteShader(v);
+    gl.deleteShader(f);
     const u = {};
     const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) {
@@ -513,6 +554,7 @@ export class WaterRenderer {
     const gl = this.gl;
     [this.texEmblem, this.texPhoto, this.texSoil].forEach((t) => gl.deleteTexture(t));
     this.targets?.forEach((t) => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
-    [this.progSim, this.progDrop, this.progWater, this.progPart].forEach((p) => gl.deleteProgram(p.p));
+    [this.progSim, this.progDrop, this.progWater, this.progPart].forEach((p) => p && gl.deleteProgram(p.p));
+    this.compiling?.forEach(([, c]) => gl.deleteProgram(c.p));
   }
 }
