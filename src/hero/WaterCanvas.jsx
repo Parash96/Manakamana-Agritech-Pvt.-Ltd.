@@ -7,7 +7,7 @@ const SOIL_URL = '/img/soil-after-960.webp';
 /**
  * Mounts the WebGL water over the hero photograph. <Hero> drives it: it plays the intro on its
  * own clock from a single swipe (introPlayer.js) and passes progress through the API given to
- * onReady. Loaded lazily by <Hero>, only after the first interaction.
+ * onReady. Loaded lazily by <Hero> after load + idle (or on the first interaction).
  */
 export default function WaterCanvas({ mode, sectionRef, emblemRef, photoRef, progressRef, duration, timeScale = 1, onReady, onFallback }) {
   const canvasRef = useRef(null);

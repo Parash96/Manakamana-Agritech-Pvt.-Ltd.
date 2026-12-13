@@ -51,15 +51,33 @@ test('prerendered (pending) hero looks like the water intro but mounts no canvas
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
 });
 
-test('animated hero waits for the first interaction before starting WebGL', async () => {
+test('animated hero starts the WebGL water by itself after load and idle (wind from the first view)', async () => {
+  vi.useFakeTimers();
   const { container } = renderHero('full');
   const home = container.querySelector('#home');
+  // First paint: the photograph + the CSS emblem, no canvas yet (LCP stays the photo and the h1).
   expect(home).toHaveAttribute('data-water', 'waiting');
-  // At rest it already shows still water + the emblem (CSS), so nothing looks missing.
   expect(home.className).toContain('hero-water');
   expect(screen.getByRole('img', { name: 'Shree Manakamana Agritech Pvt. Ltd.' })).toBeInTheDocument();
+  await act(async () => { vi.advanceTimersByTime(2000); });
+  expect(home).toHaveAttribute('data-water', 'on');
+  vi.useRealTimers();
+});
+
+test('an early interaction still starts the water at once', async () => {
+  const { container } = renderHero('full');
+  const home = container.querySelector('#home');
   await act(async () => { window.dispatchEvent(new Event('pointermove')); });
   expect(home).toHaveAttribute('data-water', 'on');
+});
+
+test('the static hero (reduced motion, software GL) never schedules the water', async () => {
+  vi.useFakeTimers();
+  const { container } = renderHero('static');
+  await act(async () => { vi.advanceTimersByTime(3000); });
+  expect(container.querySelector('#home')).toHaveAttribute('data-water', 'off');
+  expect(container.querySelector('canvas')).toBeNull();
+  vi.useRealTimers();
 });
 
 test('one downward swipe on the animated hero is captured to play the logo exit (no page scroll)', async () => {

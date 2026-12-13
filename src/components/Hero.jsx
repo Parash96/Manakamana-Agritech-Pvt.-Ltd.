@@ -8,6 +8,7 @@ import { detectHeroMode } from '../hero/capabilities.js';
 import { phaseAt, INTRO_MS, PHASE_BOUNDS } from '../hero/phases.js';
 import { createIntroPlayer, isForwardIntent } from '../hero/introPlayer.js';
 import { sceneLayout, HERO_SCENE } from '../hero/scene.js';
+import { scheduleIdle } from '../hero/idleStart.js';
 import Emblem from './Emblem.jsx';
 import Img from './Img.jsx';
 import Roots from '../hero/Roots.jsx';
@@ -49,7 +50,8 @@ export default function Hero({ initialMode }) {
   const h = site.hero;
   const [mode, setMode] = useState(initialMode ?? 'pending');
   const [canvasReady, setCanvasReady] = useState(false);
-  // WebGL starts on the visitor's first sign of life (move, touch, key, wheel, scroll).
+  // WebGL starts right after load + idle (the wind moves the water from the first view), or
+  // sooner on the visitor's first sign of life (move, touch, key, wheel, scroll).
   const [armed, setArmed] = useState(false);
 
   const sectionRef = useRef(null);
@@ -141,7 +143,11 @@ export default function Hero({ initialMode }) {
     const EVENTS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
     const arm = () => setArmed(true);
     EVENTS.forEach((e) => window.addEventListener(e, arm, { once: true, passive: true }));
-    return () => EVENTS.forEach((e) => window.removeEventListener(e, arm));
+    const cancelIdle = scheduleIdle(arm, { timeout: 1500 });
+    return () => {
+      cancelIdle();
+      EVENTS.forEach((e) => window.removeEventListener(e, arm));
+    };
   }, [mode]);
 
   // Progress → DOM layers (the canvas handles the water itself).
