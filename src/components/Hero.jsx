@@ -74,7 +74,7 @@ export default function Hero({ initialMode }) {
       const ex = Math.round(W * (wide ? 0.75 : 0.5));
       const s = sceneLayout(W, H, ex);
       const ey = Math.round(s.waterY * (wide ? 0.6 : 0.8));
-      const closing = wide ? s.impact.y + (H - s.impact.y) * 0.3 : s.waterY + 14;
+      const closing = wide ? s.waterY + (s.impact.y - s.waterY) * 0.35 : s.waterY + 14;
       const set = (k, v) => el.style.setProperty(k, `${Math.round(v)}px`);
       set('--water-y', s.waterY);
       set('--emblem-x', ex);
