@@ -80,7 +80,6 @@ const nav = {
 const hero = {
   kicker: { en: 'Organic fertilizers · Made in Chitwan, Nepal', ne: 'जैविक मल · चितवन, नेपालमा निर्मित' },
   headline: { en: 'Nourish the Soil. Naturally.', ne: 'माटोलाई पोषण दिऔँ, प्राकृतिक रूपमा।' },
-  subhead: { en: '100% organic fertilizers made in Chitwan, Nepal.', ne: 'चितवन, नेपालमा बनेका शतप्रतिशत जैविक मल।' },
   cta: { en: 'Explore Products', ne: 'उत्पादनहरू हेर्नुहोस्' },
   // First view: one line about the company and three quick facts (all from the copy below).
   about: {

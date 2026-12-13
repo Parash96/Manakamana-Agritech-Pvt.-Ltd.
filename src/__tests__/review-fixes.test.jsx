@@ -48,13 +48,14 @@ test('WebGL failure falls back to static and refreshes ScrollTrigger', async () 
   await waitFor(() => expect(refresh).toHaveBeenCalled());
 });
 
-// #5 The headline layer is hidden visually only, never from screen readers.
-test('animated hero keeps the h1, subhead and CTA in the accessibility tree', () => {
+// #5 (v2) The headline is part of the first view now: visible and usable from the start.
+test('animated hero shows the h1 and the main button from the first frame', () => {
   render(<I18nProvider lang="en"><Hero initialMode="full" /></I18nProvider>);
   const layer = document.getElementById('hero-title').parentElement;
   expect(layer).not.toHaveClass('invisible');
-  expect(layer.style.visibility).not.toBe('hidden');
-  expect(layer).toHaveClass('pointer-events-none');
+  expect(layer).not.toHaveClass('opacity-0');
+  expect(layer.style.opacity).toBe('');
+  expect(screen.getByRole('link', { name: 'Explore Products' })).not.toHaveClass('pointer-events-none');
 });
 
 const completeFlow = async (user, name) => {

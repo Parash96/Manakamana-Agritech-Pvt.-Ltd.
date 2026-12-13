@@ -25,7 +25,7 @@ export default function App({ lang = typeof window !== 'undefined' ? langFromPat
   useEffect(() => initRipples(), []);
   return (
     <I18nProvider lang={lang}>
-      <a href="#problem" className="skip-link">{t(site.nav.skipToContent, lang)}</a>
+      <a href="#products" className="skip-link">{t(site.nav.skipToContent, lang)}</a>
       <Header />
       <main id="main">
         <Hero />

@@ -2,22 +2,27 @@ import { useEffect, useRef } from 'react';
 import { WaterRenderer } from './WaterRenderer.js';
 import { emblemSvgString } from '../components/Emblem.jsx';
 
+const SOIL_URL = '/img/soil-after-960.webp';
+
 /**
- * Mounts the WebGL water. <Hero> drives it: it plays the intro on its own clock
- * from a single swipe (see introPlayer.js) and passes progress through the API
- * given to onReady. Loaded lazily by <Hero>.
+ * Mounts the WebGL water over the hero photograph. <Hero> drives it: it plays the intro on its
+ * own clock from a single swipe (introPlayer.js) and passes progress through the API given to
+ * onReady. Loaded lazily by <Hero>, only after the first interaction.
  */
-export default function WaterCanvas({ mode, sectionRef, emblemRef, progressRef, onReady, onFallback }) {
+export default function WaterCanvas({ mode, sectionRef, emblemRef, photoRef, progressRef, duration, timeScale = 1, onReady, onFallback }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = sectionRef.current;
+    const photo = photoRef.current;
+    // the photograph the browser already chose for this screen (no second download)
+    const photoUrl = photo?.currentSrc || photo?.src;
     let renderer;
     try {
-      renderer = new WaterRenderer(canvas, { mode, emblemSvg: emblemSvgString });
+      renderer = new WaterRenderer(canvas, { mode, emblemSvg: emblemSvgString, photoUrl, soilUrl: SOIL_URL, duration, timeScale });
     } catch (err) {
-      console.warn('[hero] WebGL intro unavailable, showing static hero:', err);
+      console.warn('[hero] WebGL water unavailable, showing the static hero:', err);
       onFallback();
       return undefined;
     }
@@ -29,11 +34,12 @@ export default function WaterCanvas({ mode, sectionRef, emblemRef, progressRef, 
 
     // Keep the canvas emblem exactly where the HTML emblem sits.
     const measure = () => {
-      const s = section.getBoundingClientRect();
+      const s = canvas.getBoundingClientRect();
       const e = emblemRef.current?.getBoundingClientRect();
-      if (e && e.width) renderer.setEmblemRect(e.left - s.left + e.width / 2, e.top - s.top + e.height / 2, e.width / 2, e.height / 2);
+      // the canvas sits in the slowly drifting scene: convert to its own (untransformed) px
+      const k = s.width ? canvas.clientWidth / s.width : 1;
+      if (e && e.width) renderer.setEmblemRect((e.left - s.left + e.width / 2) * k, (e.top - s.top + e.height / 2) * k, (e.width / 2) * k, (e.height / 2) * k);
       renderer.resize();
-      renderer.setProgress(progressRef.current);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -49,8 +55,6 @@ export default function WaterCanvas({ mode, sectionRef, emblemRef, progressRef, 
     io.observe(section);
     document.addEventListener('visibilitychange', sync);
     sync();
-
-    // Fonts change the emblem's box → re-measure.
     document.fonts?.ready.then(measure);
 
     return () => {
@@ -62,5 +66,5 @@ export default function WaterCanvas({ mode, sectionRef, emblemRef, progressRef, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="water-canvas absolute inset-0 -z-10 h-full w-full" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="water-canvas absolute inset-0 h-full w-full" />;
 }

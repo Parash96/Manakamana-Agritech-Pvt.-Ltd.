@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, Check } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import site from '../config/site.config.js';
@@ -7,45 +7,50 @@ import { useLang } from '../i18n/I18nProvider.jsx';
 import { detectHeroMode } from '../hero/capabilities.js';
 import { phaseAt, INTRO_MS } from '../hero/phases.js';
 import { createIntroPlayer, isForwardIntent } from '../hero/introPlayer.js';
+import { sceneLayout, HERO_SCENE } from '../hero/scene.js';
 import Emblem from './Emblem.jsx';
+import Img from './Img.jsx';
 import Roots from '../hero/Roots.jsx';
 
-// The WebGL intro is loaded only after first paint, and only when it will run.
 gsap.registerPlugin(ScrollTrigger);
 
+// The WebGL water is loaded only after first paint, and only when it will run.
 const WaterCanvas = lazy(() => import('../hero/WaterCanvas.jsx'));
 
+// Server-side layout defaults (a 1440×900 screen); the browser measures the real one on mount.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// Dev only: ?heroslow=0.1 plays the intro ten times slower, for frame-by-frame review.
+const SLOW = import.meta.env?.DEV && typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('heroslow')) || 1 : 1;
+
 /**
- * Hero: the emblem falls into water, sinks, dissolves and the water turns to
- * soil (spec §6.3). The HTML layer (emblem, kicker, headline) is always in the
- * DOM so crawlers, screen readers and the first paint get real content; the
- * canvas only enhances it.
+ * Hero (v2). First view: a photograph of a flooded Terai paddy at sunset with light shafts and
+ * drifting pollen, the company's kicker, headline, one line about what it makes, three quick
+ * facts and the main button; the emblem hovers above the water. One downward stroke plays the
+ * intro: the emblem falls into the water (real ripples, crown splash, foam, bubbles), sinks and
+ * dissolves, the water drains into soil, roots grow, then the closing line appears.
  *
- * initialMode: 'static' | 'lite' | 'full' | 'pending'. The prerendered page is
- * 'pending' (looks like the water intro, no canvas yet); the browser then picks
- * 'full', 'lite' or 'static' on mount, so there is no soil-to-water flash.
+ * initialMode: 'static' | 'lite' | 'full' | 'pending'. The prerendered page is 'pending' (looks
+ * like the idle scene, no canvas yet); the browser then picks 'full', 'lite' or 'static'.
+ * The photograph and text are real HTML (the LCP); WebGL only enhances them.
  */
 export default function Hero({ initialMode }) {
   const { t } = useLang();
   const h = site.hero;
-  // Prerender and first client render agree on 'pending'; the browser decides after hydration.
   const [mode, setMode] = useState(initialMode ?? 'pending');
   const [canvasReady, setCanvasReady] = useState(false);
   // WebGL starts on the visitor's first sign of life (move, touch, key, wheel, scroll).
-  // Until then the hero shows still water in CSS, identical to the shader's first frame,
-  // so the page is interactive immediately and no GPU work happens for bots.
   const [armed, setArmed] = useState(false);
 
   const sectionRef = useRef(null);
   const emblemRef = useRef(null);
-  const introRef = useRef(null);
-  const finalRef = useRef(null);
+  const photoRef = useRef(null);
+  const closingRef = useRef(null);
   const rootsRef = useRef(null);
   const barRef = useRef(null);
   const progressRef = useRef(0);
   const canvasApi = useRef(null);
   const playerRef = useRef(null);
-  // idle → waiting/playing → done (mirrored to data-intro for styling and tests)
   const [intro, setIntro] = useState('idle');
 
   useEffect(() => {
@@ -55,6 +60,35 @@ export default function Hero({ initialMode }) {
 
   const animated = mode !== 'static';
   const canvasOn = (mode === 'full' || mode === 'lite') && armed;
+  const duration = (mode === 'full' ? INTRO_MS : Math.round(INTRO_MS * 0.86)) / SLOW;
+
+  // Scene geometry → CSS variables (shoreline, where the emblem hovers and lands, the sun).
+  useIsoLayoutEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return undefined;
+    const apply = () => {
+      const W = el.clientWidth;
+      const H = el.clientHeight;
+      if (!W || !H) return;
+      const wide = W >= 1024;
+      const ex = Math.round(W * (wide ? 0.75 : 0.5));
+      const s = sceneLayout(W, H, ex);
+      const ey = Math.round(s.waterY * (wide ? 0.6 : 0.8));
+      const closing = wide ? s.impact.y + (H - s.impact.y) * 0.3 : s.waterY + 14;
+      const set = (k, v) => el.style.setProperty(k, `${Math.round(v)}px`);
+      set('--water-y', s.waterY);
+      set('--emblem-x', ex);
+      set('--emblem-y', ey);
+      set('--impact-y', s.impact.y);
+      set('--closing-y', closing);
+      set('--sun-x', s.sun.x);
+      set('--sun-y', s.sun.y);
+    };
+    apply();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
 
   useEffect(() => {
     if (mode !== 'full' && mode !== 'lite') return undefined;
@@ -68,25 +102,21 @@ export default function Hero({ initialMode }) {
     return () => EVENTS.forEach((e) => window.removeEventListener(e, arm));
   }, [mode]);
 
-  // Scroll progress → DOM layers (canvas handles the water itself).
+  // Progress → DOM layers (the canvas handles the water itself).
   const onProgress = useCallback((progress) => {
     const p = phaseAt(progress);
-    if (introRef.current) introRef.current.style.opacity = String(1 - Math.min(1, p.fall * 1.6));
-    if (finalRef.current) {
-      finalRef.current.style.opacity = String(p.headline);
-      finalRef.current.style.transform = `translateY(${(1 - p.headline) * 28}px)`;
-      // Opacity only: the h1 and CTA stay in the accessibility tree at every scroll position.
-      finalRef.current.style.pointerEvents = p.headline > 0.5 ? 'auto' : 'none';
+    if (closingRef.current) {
+      closingRef.current.style.opacity = String(p.headline);
+      closingRef.current.style.transform = `translate(-50%, ${(1 - p.headline) * 18}px)`;
     }
     rootsRef.current?.setProgress(p.roots);
     if (barRef.current) {
-      const barOpacity = 1 - p.soil * 2;
-      barRef.current.style.opacity = String(Math.max(0, barOpacity));
-      barRef.current.style.visibility = barOpacity > 0 ? 'visible' : 'hidden';
+      const o = 1 - p.soil * 2;
+      barRef.current.style.opacity = String(Math.max(0, o));
+      barRef.current.style.visibility = o > 0 ? 'visible' : 'hidden';
     }
   }, []);
 
-  // One progress value drives the DOM layers and the water.
   const applyProgress = useCallback(
     (p) => {
       progressRef.current = p;
@@ -96,14 +126,12 @@ export default function Hero({ initialMode }) {
     [onProgress],
   );
 
-  // ONE downward swipe / wheel / key plays the whole intro on its own clock:
-  // the logo's exit (fall → splash → sink → dissolve), then soil, roots and the
-  // headline. Page scroll is held until it has finished and the touchpad's
-  // momentum has stopped, so the next stroke moves on into the page.
+  // ONE downward swipe / wheel / key plays the whole intro on its own clock. Page scroll is
+  // held until it has finished and the touchpad's momentum has stopped.
   useEffect(() => {
     if (mode !== 'full' && mode !== 'lite') return undefined;
     const player = createIntroPlayer({
-      duration: mode === 'full' ? INTRO_MS : Math.round(INTRO_MS * 0.86),
+      duration,
       onProgress: applyProgress,
       onDone: () => {
         setIntro('done');
@@ -126,7 +154,7 @@ export default function Hero({ initialMode }) {
         player.noteInput();
         return;
       }
-      if (window.scrollY > 4) return; // not at the top: nothing to capture
+      if (window.scrollY > 4) return;
       if (!isForwardIntent(e, touchY)) return;
       if (e.cancelable) e.preventDefault();
       setArmed(true);
@@ -139,13 +167,10 @@ export default function Hero({ initialMode }) {
           player.finish();
           onFallback();
         }
-      }, 2500);
+      }, 3000);
     };
-    // Reaching the page some other way (menu link, scrollbar): show the end state.
     const onScroll = () => {
-      if (player.state === 'idle' && window.scrollY > 4) {
-        player.finish();
-      }
+      if (player.state === 'idle' && window.scrollY > 4) player.finish();
     };
     const opts = { passive: false, capture: true };
     const EVENTS = ['wheel', 'touchstart', 'touchmove', 'keydown'];
@@ -159,7 +184,6 @@ export default function Hero({ initialMode }) {
       player.dispose();
       playerRef.current = null;
     };
-    // onFallback is stable; applyProgress is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, applyProgress]);
 
@@ -170,17 +194,11 @@ export default function Hero({ initialMode }) {
     playerRef.current?.setReady();
   }, []);
 
-  // WebGL failed or the context was lost: show the static hero. The pin spacer is gone,
-  // so recompute every other trigger, and bring a visitor who was inside the old pin
-  // range to the first section instead of leaving them somewhere below it.
+  // WebGL failed or the context was lost: show the static hero and recompute other triggers.
   const onFallback = useCallback(() => {
     setCanvasReady(false);
     setMode('static');
-    requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-      const next = document.getElementById('problem');
-      if (next && window.scrollY > next.offsetTop) window.scrollTo(0, next.offsetTop);
-    });
+    requestAnimationFrame(() => ScrollTrigger.refresh());
   }, []);
 
   return (
@@ -192,57 +210,85 @@ export default function Hero({ initialMode }) {
       data-canvas-ready={canvasReady ? 'true' : undefined}
       data-intro={animated ? intro : undefined}
       aria-labelledby="hero-title"
-      className={`relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden ${
-        animated ? 'hero-water' : 'hero-soil text-ground'
-      }`}
+      className={`hero relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#1c1a14] text-ground ${animated ? 'hero-water' : 'hero-still'}`}
     >
-      {canvasOn && (
-        <Suspense fallback={null}>
-          <WaterCanvas
-            mode={mode}
-            sectionRef={sectionRef}
-            emblemRef={emblemRef}
-            progressRef={progressRef}
-            onReady={onCanvasReady}
-            onFallback={onFallback}
-          />
-        </Suspense>
-      )}
+      {/* The scene: photograph + water + roots drift together, very slowly. */}
+      <div className="hero-scene absolute inset-0 z-0">
+        <Img
+          ref={photoRef}
+          name={HERO_SCENE.image}
+          priority
+          sizes="100vw"
+          className="hero-photo absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: `${HERO_SCENE.focus[0] * 100}% ${HERO_SCENE.focus[1] * 100}%` }}
+        />
+        {canvasOn && (
+          <Suspense fallback={null}>
+            <WaterCanvas
+              mode={mode}
+              sectionRef={sectionRef}
+              emblemRef={emblemRef}
+              photoRef={photoRef}
+              progressRef={progressRef}
+              duration={duration * SLOW}
+              timeScale={SLOW}
+              onReady={onCanvasReady}
+              onFallback={onFallback}
+            />
+          </Suspense>
+        )}
+        {animated && <Roots ref={rootsRef} initial={0} className="hero-roots pointer-events-none absolute" />}
+      </div>
+      <div className="hero-rays pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
+      <div className="hero-scrim pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
 
-      {/* Roots grow over the soil at the end of the intro (fully drawn in static mode). */}
-      <Roots ref={rootsRef} initial={animated ? 0 : 1} className="pointer-events-none absolute inset-x-0 bottom-0 -z-0 h-[70%] w-full" />
-
-      {/* Intro layer: the emblem above the water + kicker + skip link. */}
-      {animated && (
-        <div ref={introRef} className="wrap relative z-10 flex flex-col items-center pt-16 text-center">
-          <div ref={emblemRef} className="aspect-square w-[min(62vw,24rem)]" style={{ opacity: canvasReady ? 0 : 1 }} data-hero-emblem>
-            <Emblem className="h-full w-full" />
-          </div>
-          <p className="mt-4 text-sm font-medium tracking-wide text-primary uppercase">{t(h.kicker)}</p>
+      {/* First view: what the company is and does. */}
+      <div className="hero-copy wrap relative z-10 flex flex-1 flex-col pt-24 pb-24 sm:pt-28 lg:justify-center lg:pt-24 lg:pb-28">
+        <div className="max-w-[36rem] lg:max-w-[40rem]" data-enter>
+          <p className="hero-kicker text-[0.8rem] font-semibold tracking-[0.14em] text-[#F6D7A6] uppercase sm:text-sm">{t(h.kicker)}</p>
+          <h1 id="hero-title" className="mt-3 max-w-[14ch] text-[clamp(2.4rem,6.4vw,5.4rem)] font-bold text-white">
+            {t(h.headline)}
+          </h1>
+          <p className="hero-about mt-4 max-w-[34rem] text-[1.02rem] leading-relaxed text-white/90 sm:mt-5 sm:text-lg">{t(h.about)}</p>
         </div>
-      )}
+        <div className="hero-bottom mt-auto max-w-[40rem] pt-6 lg:mt-7 lg:pt-0" data-enter>
+          <ul aria-label={t(h.factsLabel)} className="flex flex-wrap gap-2">
+            {h.facts.map((f) => (
+              <li key={f.en} className="hero-fact inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-[0.85rem] font-medium text-white ring-1 ring-white/20 backdrop-blur-sm sm:text-sm">
+                <Check className="h-3.5 w-3.5 text-leaf-light" aria-hidden="true" />
+                {t(f)}
+              </li>
+            ))}
+          </ul>
+          <a href="#products" className="btn btn-primary mt-6 w-full sm:w-auto">
+            {t(h.cta)}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
 
-      {/* Final layer: headline over soil. Visible from the start in static mode. */}
+      {/* The emblem hovering above the water (handed to the canvas once WebGL is drawing). */}
       <div
-        ref={finalRef}
-        className={`wrap z-20 flex flex-col items-center text-center ${animated ? 'pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-0 text-ground' : 'relative py-28'}`}
+        ref={emblemRef}
+        className={`hero-emblem absolute z-10 ${animated && !canvasReady ? 'is-hovering' : ''}`}
+        style={{ opacity: canvasReady ? 0 : 1 }}
+        data-hero-emblem
       >
-        {!animated && <Emblem className="mb-8 h-28 w-28 text-ground md:h-36 md:w-36" />}
-        <h1 id="hero-title" className="max-w-[14ch] text-[clamp(2.75rem,8vw,6.5rem)] font-bold">
-          {t(h.headline)}
-        </h1>
-        <p className="mt-5 max-w-xl text-lg text-ground/90 md:text-xl">{t(h.subhead)}</p>
-        <a href="#products" className="btn btn-primary mt-9">
-          {t(h.cta)}
-        </a>
+        <Emblem className="h-full w-full drop-shadow-[0_18px_30px_rgb(0_0_0/0.45)]" />
       </div>
 
       {animated && (
-        <div ref={barRef} className="absolute inset-x-0 bottom-6 z-30 flex items-center justify-between wrap text-sm text-primary">
+        <p ref={closingRef} className="hero-closing pointer-events-none absolute z-10 w-[min(36rem,88vw)] text-center font-display text-[clamp(1.35rem,2.6vw,2.1rem)] leading-snug font-semibold text-white opacity-0">
+          {t(h.closing)}
+        </p>
+      )}
+
+      {animated && (
+        <div ref={barRef} className="hero-bar wrap absolute inset-x-0 bottom-4 z-20 flex items-center justify-between text-sm text-white/90">
           <span className="flex items-center gap-2" aria-hidden="true">
             <ArrowDown className="h-4 w-4 animate-bounce motion-reduce:animate-none" /> {t(h.scrollCue)}
           </span>
-          <a href="#problem" onClick={() => playerRef.current?.finish()} className="rounded-full px-4 py-3 font-medium underline-offset-4 hover:underline">
+          <a href="#products" onClick={() => playerRef.current?.finish()} className="rounded-full px-4 py-3 font-medium underline-offset-4 hover:underline">
             {t(h.skipIntro)}
           </a>
         </div>

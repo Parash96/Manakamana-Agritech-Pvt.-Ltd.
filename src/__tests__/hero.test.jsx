@@ -6,19 +6,36 @@ import Hero from '../components/Hero.jsx';
 
 const renderHero = (mode, lang = 'en') => render(<I18nProvider lang={lang}><Hero initialMode={mode} /></I18nProvider>);
 
-test('static hero shows the headline, subhead and Explore Products without a canvas', () => {
+test('static hero shows the headline, about line and Explore Products without a canvas', () => {
   const { container } = renderHero('static');
   expect(screen.getByRole('heading', { level: 1, name: 'Nourish the Soil. Naturally.' })).toBeVisible();
-  expect(screen.getByText('100% organic fertilizers made in Chitwan, Nepal.')).toBeInTheDocument();
+  expect(screen.getByText(/makes organic phosphate, organic carbon and bone meal/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Explore Products' })).toHaveAttribute('href', '#products');
   expect(container.querySelector('canvas')).toBeNull();
   expect(container.querySelector('#home')).toHaveAttribute('data-hero-mode', 'static');
 });
 
-test('animated hero keeps the headline in the DOM and offers Skip intro', () => {
+test('animated hero keeps the headline in the DOM and offers Skip intro (to the products ring)', () => {
   renderHero('full');
   expect(screen.getByRole('heading', { level: 1, name: 'Nourish the Soil. Naturally.' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Skip intro' })).toHaveAttribute('href', '#problem');
+  expect(screen.getByRole('link', { name: 'Skip intro' })).toHaveAttribute('href', '#products');
+});
+
+test('first view tells what the company does: about line and three quick facts, in a real photograph', () => {
+  renderHero('pending');
+  expect(screen.getByText(/makes organic phosphate, organic carbon and bone meal fertilizers in Dibyanagar, Chitwan/)).toBeInTheDocument();
+  const facts = screen.getByRole('list', { name: 'Quick facts' });
+  expect(facts.querySelectorAll('li')).toHaveLength(3);
+  expect(screen.getByText('Crop-tested by NARC')).toBeInTheDocument();
+  const photo = screen.getByRole('img', { name: 'Sunset over flooded paddy fields in the Terai, Nepal' });
+  expect(photo).toHaveAttribute('loading', 'eager');
+  expect(photo).toHaveAttribute('fetchpriority', 'high');
+});
+
+test('first view in Nepali', () => {
+  renderHero('pending', 'ne');
+  expect(screen.getByText('नार्कबाट बाली परीक्षण')).toBeInTheDocument();
+  expect(screen.getByText(/अर्गानिक फस्फेट, अर्गानिक कार्बन र बोन मिल मल बनाउँछ/)).toBeInTheDocument();
 });
 
 test('nepali hero', () => {
