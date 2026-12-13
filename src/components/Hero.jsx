@@ -5,12 +5,22 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import site from '../config/site.config.js';
 import { useLang } from '../i18n/I18nProvider.jsx';
 import { detectHeroMode } from '../hero/capabilities.js';
-import { phaseAt, INTRO_MS } from '../hero/phases.js';
+import { phaseAt, INTRO_MS, PHASE_BOUNDS } from '../hero/phases.js';
 import { createIntroPlayer, isForwardIntent } from '../hero/introPlayer.js';
 import { sceneLayout, HERO_SCENE } from '../hero/scene.js';
 import Emblem from './Emblem.jsx';
 import Img from './Img.jsx';
 import Roots from '../hero/Roots.jsx';
+
+/** After the intro: glide down to the products ring, then normal scrolling takes over. */
+function goToProducts() {
+  const el = typeof document !== 'undefined' && document.getElementById('products');
+  if (!el) return;
+  const top = window.scrollY + el.getBoundingClientRect().top;
+  const lenis = window.__lenis;
+  if (lenis) lenis.scrollTo(top, { duration: 1.2, force: true });
+  else window.scrollTo({ top, behavior: 'smooth' });
+}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -73,8 +83,40 @@ export default function Hero({ initialMode }) {
       const wide = W >= 1024;
       const ex = Math.round(W * (wide ? 0.75 : 0.5));
       const s = sceneLayout(W, H, ex);
-      const ey = Math.round(s.waterY * (wide ? 0.6 : 0.8));
-      const closing = wide ? s.waterY + (s.impact.y - s.waterY) * 0.35 : s.waterY + 14;
+      let ey = Math.round(s.waterY * (wide ? 0.6 : 0.8));
+      // The closing line is on screen from the start and the emblem drops above it.
+      // Wide: just below where the emblem lands, clear of the bottom bar.
+      // Narrow: just above the quick facts, with the emblem hovering right above the line.
+      const lineH = closingRef.current?.offsetHeight || 0;
+      const top = (q) => {
+        const n = el.querySelector(q);
+        return n ? n.getBoundingClientRect().top - el.getBoundingClientRect().top : null;
+      };
+      let closing;
+      const emblem = emblemRef.current;
+      if (wide) {
+        delete el.dataset.tight;
+        if (emblem) emblem.style.width = '';
+        closing = Math.min(s.impact.y + H * 0.035, H - 72 - lineH);
+      } else {
+        // Short phones have no room for emblem + line + facts: the facts step aside there.
+        const tight = el.dataset.tight === 'true';
+        const anchor = (tight ? top('.hero-bottom a') : top('.hero-bottom ul')) ?? H * 0.7;
+        const aboutEl = el.querySelector('.hero-about');
+        const aboutBottom = aboutEl ? aboutEl.getBoundingClientRect().bottom - el.getBoundingClientRect().top : 0;
+        closing = anchor - lineH - 12;
+        const avail = closing - 6 - (aboutBottom + 8);
+        if (!tight && avail < 130) {
+          el.dataset.tight = 'true';
+          requestAnimationFrame(apply);
+          return;
+        }
+        if (emblem) emblem.style.width = '';
+        const full = emblem?.offsetWidth || 0;
+        const size = Math.max(88, Math.min(full, avail));
+        if (emblem && size < full) emblem.style.width = `${Math.round(size)}px`;
+        ey = closing - 6 - size / 2;
+      }
       const set = (k, v) => el.style.setProperty(k, `${Math.round(v)}px`);
       set('--water-y', s.waterY);
       set('--emblem-x', ex);
@@ -105,10 +147,6 @@ export default function Hero({ initialMode }) {
   // Progress → DOM layers (the canvas handles the water itself).
   const onProgress = useCallback((progress) => {
     const p = phaseAt(progress);
-    if (closingRef.current) {
-      closingRef.current.style.opacity = String(p.headline);
-      closingRef.current.style.transform = `translate(-50%, ${(1 - p.headline) * 18}px)`;
-    }
     rootsRef.current?.setProgress(p.roots);
     if (barRef.current) {
       const o = 1 - p.soil * 2;
@@ -130,12 +168,17 @@ export default function Hero({ initialMode }) {
   // held until it has finished and the touchpad's momentum has stopped.
   useEffect(() => {
     if (mode !== 'full' && mode !== 'lite') return undefined;
+    // The intro ends when the logo has gone; then the page moves on to the products by itself.
+    const to = PHASE_BOUNDS[PHASE_BOUNDS.length - 1];
+    let played = false;
     const player = createIntroPlayer({
-      duration,
+      duration: duration * to,
+      to,
       onProgress: applyProgress,
       onDone: () => {
         setIntro('done');
         window.__lenis?.start();
+        if (played) goToProducts();
       },
     });
     playerRef.current = player;
@@ -159,6 +202,7 @@ export default function Hero({ initialMode }) {
       if (e.cancelable) e.preventDefault();
       setArmed(true);
       window.__lenis?.stop();
+      played = true;
       player.request();
       setIntro(player.state);
       // The water must arrive quickly; if it cannot, show the end state and let go.
@@ -252,9 +296,9 @@ export default function Hero({ initialMode }) {
           <p className="hero-about mt-4 max-w-[34rem] text-[1.02rem] leading-relaxed text-white/90 sm:mt-5 sm:text-lg">{t(h.about)}</p>
         </div>
         <div className="hero-bottom mt-auto max-w-[40rem] pt-6 lg:mt-7 lg:pt-0" data-enter>
-          <ul aria-label={t(h.factsLabel)} className="flex flex-wrap gap-2">
+          <ul aria-label={t(h.factsLabel)} className="flex flex-wrap gap-1.5 sm:gap-2">
             {h.facts.map((f) => (
-              <li key={f.en} className="hero-fact inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-[0.85rem] font-medium text-white ring-1 ring-white/20 backdrop-blur-sm sm:text-sm">
+              <li key={f.en} className="hero-fact inline-flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[0.78rem] sm:px-3 sm:py-1.5 font-medium text-white ring-1 ring-white/20 backdrop-blur-sm sm:text-sm">
                 <Check className="h-3.5 w-3.5 text-leaf-light" aria-hidden="true" />
                 {t(f)}
               </li>
@@ -277,11 +321,9 @@ export default function Hero({ initialMode }) {
         <Emblem className="h-full w-full drop-shadow-[0_18px_30px_rgb(0_0_0/0.45)]" />
       </div>
 
-      {animated && (
-        <p ref={closingRef} className="hero-closing pointer-events-none absolute z-10 w-[min(36rem,88vw)] text-center font-display text-[clamp(1.35rem,2.6vw,2.1rem)] leading-snug font-semibold text-white opacity-0">
-          {t(h.closing)}
-        </p>
-      )}
+      <p ref={closingRef} className="hero-closing pointer-events-none absolute z-10 w-[min(42rem,92vw)] text-center font-display text-[clamp(0.98rem,1.9vw,1.6rem)] leading-snug font-semibold text-white">
+        {t(h.closing)}
+      </p>
 
       {animated && (
         <div ref={barRef} className="hero-bar wrap absolute inset-x-0 bottom-4 z-20 flex items-center justify-between text-sm text-white/90">

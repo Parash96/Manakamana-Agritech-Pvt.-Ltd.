@@ -26,7 +26,7 @@ export function sceneLayout(W, H, emblemX = W / 2, scene = HERO_SCENE) {
   const waterY = Math.min(cover.oy + scene.waterline * cover.dh, H * 0.8);
   const horizonY = waterY - cover.dh * 0.012;
   // Portrait screens keep the splash higher, clear of the call to action at the bottom.
-  const impact = { x: emblemX, y: Math.round(waterY + (H - waterY) * (H > W ? 0.3 : 0.42)) };
+  const impact = { x: emblemX, y: Math.round(waterY + (H - waterY) * (H > W ? 0.3 : 0.3)) };
   const sun = { x: cover.ox + scene.sun[0] * cover.dw, y: cover.oy + scene.sun[1] * cover.dh };
   return { cover, waterY, horizonY, impact, sun };
 }

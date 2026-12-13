@@ -93,7 +93,7 @@ const hero = {
   ],
   factsLabel: { en: 'Quick facts', ne: 'छोटो जानकारी' },
   // Shown over the new soil once the roots have grown.
-  closing: { en: 'The strength of Manakamana Agri Mal, the growth of every harvest.', ne: 'मनकामना एग्री मलको शक्ति, कृषि उत्पादनमा उन्नति' },
+  closing: { en: "The strength of Manakamana Agritech's organic fertilizer, the growth of every harvest.", ne: 'मनकामना एग्रीटेकको जैविक मलको शक्ति, कृषि उत्पादनमा उन्नति' },
   skipIntro: { en: 'Skip intro', ne: 'परिचय छोड्नुहोस्' },
   scrollCue: { en: 'Scroll', ne: 'तल जानुहोस्' },
 };
@@ -148,7 +148,7 @@ const solution = {
     { en: 'In use on farms for 6–7 years', ne: '६–७ वर्षदेखि खेतमा प्रयोग' },
     { en: 'Made from local organic material', ne: 'स्थानीय जैविक कच्चा पदार्थबाट निर्मित' },
   ],
-  slogan: { en: 'The strength of Manakamana Agri Mal, the growth of every harvest.', ne: 'मनकामना एग्री मलको शक्ति, कृषि उत्पादनमा उन्नति' },
+  slogan: { en: "The strength of Manakamana Agritech's organic fertilizer, the growth of every harvest.", ne: 'मनकामना एग्रीटेकको जैविक मलको शक्ति, कृषि उत्पादनमा उन्नति' },
 };
 
 // ---------------------------------------------------------------------------

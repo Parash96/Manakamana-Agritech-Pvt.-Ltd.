@@ -86,3 +86,13 @@ test('one swipe plays the whole intro to the headline; no scroll-driven pin rema
   create.mockRestore();
   vi.useRealTimers();
 });
+
+test('the closing line is on the first view, before the logo drops (EN + NE)', () => {
+  renderHero('pending');
+  expect(screen.getByText("The strength of Manakamana Agritech's organic fertilizer, the growth of every harvest.")).toBeVisible();
+});
+
+test('the closing line also shows in Nepali and on the static hero', () => {
+  renderHero('static', 'ne');
+  expect(screen.getByText('मनकामना एग्रीटेकको जैविक मलको शक्ति, कृषि उत्पादनमा उन्नति')).toBeInTheDocument();
+});

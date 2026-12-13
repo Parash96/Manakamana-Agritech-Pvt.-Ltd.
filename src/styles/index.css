@@ -80,7 +80,7 @@
 .hero-emblem.is-hovering { animation: hero-hover 4.2s ease-in-out infinite; }
 @keyframes hero-hover { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
 .hero-roots { left: calc(var(--emblem-x) - 60vw); width: 120vw; top: var(--impact-y); height: calc(100% - var(--impact-y)); }
-.hero-closing { left: var(--emblem-x); top: var(--closing-y); transform: translate(-50%, 18px); text-shadow: 0 2px 18px rgb(0 0 0 / .55); }
+.hero-closing { left: min(var(--emblem-x), calc(100% - min(21rem, 46vw) - 1.25rem)); top: var(--closing-y); transform: translateX(-50%); text-shadow: 0 2px 18px rgb(0 0 0 / .55); }
 .hero h1, .hero-about, .hero-kicker { text-shadow: 0 2px 22px rgb(0 0 0 / .35); }
 /* entrance, once on load */
 .hero [data-enter] { animation: hero-enter .9s var(--ease-out-soft) both; }
@@ -307,8 +307,8 @@ html[data-cursor-visible="1"] .seed-cursor { opacity: 1; }
    and the closing line takes their place above the button. */
 @media (max-width: 1023px) {
   .hero-bottom ul { transition: opacity .5s ease; }
+  .hero[data-tight="true"] .hero-bottom ul { display: none; }
   .hero:is([data-intro="playing"], [data-intro="done"], [data-intro="waiting"]) .hero-bottom ul { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
-  .hero-closing { top: auto; bottom: 10.5rem; }
   .hero-bar { padding-right: 5.5rem; }
   .product-ring[data-mode="ring"] .ring-layout { padding-bottom: 5.5rem; }
 }
