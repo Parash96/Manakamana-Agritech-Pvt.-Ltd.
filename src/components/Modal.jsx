@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 /**
  * Accessible modal: focus moves in, Tab is trapped, Escape closes, focus
@@ -36,7 +37,7 @@ export default function Modal({ onClose, labelledBy, label, className = '', chil
     onKeyDown?.(e);
   };
 
-  return (
+  const ui = (
     <div
       className={`modal-root fixed inset-0 z-[70] flex ${variant === 'drawer' ? 'is-drawer justify-end' : 'items-end justify-center sm:items-center sm:p-6'}`}
       onKeyDown={handleKey}
@@ -56,4 +57,6 @@ export default function Modal({ onClose, labelledBy, label, className = '', chil
       </div>
     </div>
   );
+  // Rendered at the end of <body>: outside sections with their own gestures and cursor states.
+  return typeof document === 'undefined' ? ui : createPortal(ui, document.body);
 }

@@ -430,7 +430,11 @@ export class WaterRenderer {
       const s = splashState(p, t);
       if (!s.active) continue;
       const [x, y, scale] = this.project(s.x, s.y, s.z);
-      const size = Math.min(48, Math.max(1.6, 2 * p.r * L.Rw * scale));
+      // Droplet size follows the emblem's size, which is small on phones: keep a floor in CSS px
+      // (and a little extra on small emblems) so the crown still reads there.
+      const d = this.dpr || 1;
+      const boost = Math.max(1, Math.min(2, (80 * d) / Math.max(1, this.rect[2] * d)));
+      const size = Math.min(48 * d, Math.max(2.4 * d, 2 * p.r * L.Rw * scale * boost));
       const a = 0.92;
       data.push(x, y, size, a);
       // a short streak behind fast droplets (motion blur)

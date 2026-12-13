@@ -61,27 +61,22 @@ export default function CartBar() {
       ) : (
         <section
           aria-label={t(c.barLabel)}
-          className={`cart-bar pointer-events-auto mr-[var(--wrap-pad,1rem)] w-[min(22rem,calc(100vw-2rem))] rounded-3xl bg-primary p-4 text-ground shadow-[0_18px_40px_-18px_rgb(10_30_15/0.7)] ${pulsing ? 'is-pulsing' : ''}`}
+          className={`cart-bar pointer-events-auto mr-[var(--wrap-pad,1rem)] flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-primary py-1.5 pr-1.5 pl-3 text-ground shadow-[0_18px_40px_-18px_rgb(10_30_15/0.7)] ${pulsing ? 'is-pulsing' : ''}`}
         >
-          <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10">
-              <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm text-ground/80">{note || items}</p>
-              <p className="font-semibold tabular-nums">
-                {total}
-                {totals.unpriced > 0 && <span className="ml-1 text-xs font-normal text-ground/75">{t(c.unpricedNote)}</span>}
-              </p>
-            </div>
-            <button type="button" onClick={cart.minimise} className="-mt-1 -mr-1 grid h-11 w-11 place-items-center rounded-full hover:bg-white/10" aria-label={t(c.minimise)}>
-              <Minus className="h-4 w-4" aria-hidden="true" />
-            </button>
+          <ShoppingBasket className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 px-1 leading-tight">
+            <p className="truncate text-xs text-ground/80">{note || items}</p>
+            <p className="text-sm font-semibold whitespace-nowrap tabular-nums">
+              {total}
+              {totals.unpriced > 0 && <span className="sr-only"> {t(c.unpricedNote)}</span>}
+              {totals.unpriced > 0 && <span aria-hidden="true" className="ml-0.5 text-ground/75">+</span>}
+            </p>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" onClick={cart.open} className="btn btn-ghost min-h-11 px-3 py-2 text-sm">{t(c.view)}</button>
-            <button type="button" onClick={cart.checkout} className="btn btn-primary min-h-11 px-3 py-2 text-sm">{t(c.checkout)}</button>
-          </div>
+          <button type="button" onClick={cart.open} className="btn btn-ghost min-h-11 px-3 py-2 text-sm">{t(c.view)}</button>
+          <button type="button" onClick={cart.checkout} className="btn btn-primary min-h-11 px-3 py-2 text-sm">{t(c.checkout)}</button>
+          <button type="button" onClick={cart.minimise} className="grid h-11 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10" aria-label={t(c.minimise)}>
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
         </section>
       ))}
     </div>

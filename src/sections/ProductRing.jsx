@@ -190,6 +190,8 @@ export default function ProductRing() {
   };
   const onKeyDown = (e) => {
     if (!ring || e.altKey || e.ctrlKey || e.metaKey) return;
+    // keys from the product modal (a portal) bubble here through React: not ours
+    if (!section.current?.contains(e.target)) return;
     if (e.target instanceof Element && e.target.closest('select, input')) return;
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!dir) return;
