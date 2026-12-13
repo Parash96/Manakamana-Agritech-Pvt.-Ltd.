@@ -12,7 +12,7 @@ import { seeded } from './ambientMath.js';
  * parent's tip has passed the branch point, so the tips lead. visibleFraction() eases each root out.
  */
 export const ROOT_QUALITY = {
-  low: { primaries: 4, maxDepth: 2, maxRoots: 56, maxHairs: 140, maxPoints: 2600 },
+  low: { primaries: 5, maxDepth: 2, maxRoots: 72, maxHairs: 160, maxPoints: 3000 },
   high: { primaries: 7, maxDepth: 3, maxRoots: 150, maxHairs: 420, maxPoints: 7000 },
 };
 
