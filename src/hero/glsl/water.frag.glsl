@@ -21,6 +21,10 @@ uniform float uRw;        // emblem radius in world units (at the surface)
 uniform float uTimp;      // seconds since impact (< 0 before)
 uniform float uFall, uSplash, uSink, uDissolve, uSoil;
 uniform float uLite;
+uniform vec2 uWindDir;    // wind on the water plane (x right, z away), unit
+uniform float uGust;      // gust strength 0..1 (wind.js)
+uniform float uWind;      // 0 = no wind (reduced motion), 1 = wind
+uniform float uDpr;
 uniform sampler2D uPhoto;
 uniform sampler2D uEmblem;
 uniform sampler2D uSoilTex;
@@ -61,17 +65,67 @@ vec2 toWorld(vec2 p) {
   return vec2((p.x - camX()) / dy, uCover.w / dy);   // X, Z (camera height 1)
 }
 
-// Idle wind: slope (dH/dX, dH/dZ) of a few travelling wavelets plus fine noise for glitter.
-vec2 windSlope(vec2 w, float t) {
+// ---- wind ----
+// Gust patches ("cat's paws"): streaky noise, long across the wind and short along it, drifting
+// downwind. Where a patch passes the surface roughens; between patches it lies nearly flat.
+float catsPaw(vec2 w, float t) {
+  vec2 wd = uWindDir, wp = vec2(-wd.y, wd.x);
+  vec2 q = vec2(dot(w, wd), dot(w, wp));
+  q.x -= t * 0.55;                                   // patches travel with the wind
+  float n = fbm(vec2(q.x * 0.9, q.y * 0.32) + vec2(0.0, t * 0.03));
+  float n2 = noise(vec2(q.x * 2.3, q.y * 0.8) - vec2(t * 0.35, 0.0));
+  float cover = mix(0.6, 0.38, uGust);               // gusts spread the patches
+  return smoothstep(cover, cover + 0.22, n * 0.8 + n2 * 0.3);
+}
+
+// Slope (dH/dX, dH/dZ) of the wind-driven surface: ripple trains close to the wind direction,
+// their height set by the gust patch they are in, plus fine chop for glitter.
+vec2 windSlope(vec2 w, float t, float paw) {
+  vec2 wd = uWindDir, wp = vec2(-wd.y, wd.x);
+  float rough = (0.18 + 0.82 * paw) * (0.45 + 0.55 * uGust);
   vec2 s = vec2(0.0);
-  vec2 d1 = normalize(vec2(0.8, 0.6)), d2 = normalize(vec2(-0.5, 0.86)), d3 = normalize(vec2(0.2, -1.0));
-  s += d1 * cos(dot(w, d1) * 5.0 + t * 1.3) * 0.020;
-  s += d2 * cos(dot(w, d2) * 8.5 - t * 1.7) * 0.014;
-  s += d3 * cos(dot(w, d3) * 13.0 + t * 2.3) * 0.009;
-  vec2 q = w * 18.0 + vec2(t * 0.6, t * 0.35);
+  vec2 d1 = wd;
+  vec2 d2 = normalize(wd + wp * 0.35);
+  vec2 d3 = normalize(wd - wp * 0.45);
+  vec2 d4 = normalize(wd + wp * 0.8);
+  // crests are never straight: a slow noise bends each train's phase
+  float bend = (noise(w * 1.7 + vec2(t * 0.05, 0.0)) - 0.5) * 5.0;
+  float bend2 = (noise(w * 3.1 - vec2(0.0, t * 0.07) + 9.0) - 0.5) * 4.0;
+  // deep-water dispersion: shorter waves travel slower (omega ~ sqrt(k))
+  s += d1 * cos(dot(w, d1) * 6.0 - t * 2.45 + bend) * 0.026;
+  s += d2 * cos(dot(w, d2) * 10.5 - t * 3.25 + 1.3 + bend2) * 0.018;
+  s += d3 * cos(dot(w, d3) * 15.0 - t * 3.9 + 4.1 + bend * 1.3) * 0.013;
+  s += d4 * cos(dot(w, d4) * 23.0 - t * 4.8 + 2.2 + bend2 * 1.6) * 0.007;
+  s *= rough;
+  // a faint long swell everywhere, so the calm water never freezes
+  s += d1 * cos(dot(w, d1) * 2.6 - t * 1.6) * 0.008;
+  // fine chop inside the patches (glitter), drifting downwind
+  vec2 q = w * 26.0 - wd * t * 2.2;
   float n0 = noise(q);
-  s += (vec2(noise(q + vec2(0.7, 0.0)), noise(q + vec2(0.0, 0.7))) - n0) * 0.05;
-  return s;
+  s += (vec2(noise(q + vec2(0.7, 0.0)), noise(q + vec2(0.0, 0.7))) - n0) * 0.07 * rough;
+  return s * uWind;
+}
+
+// Above the shoreline: the photograph, with the tree line swaying a little in the same wind and
+// the clouds slowly drifting and reshaping (a few pixels at most).
+vec3 skyAt(vec2 p) {
+  vec3 base = photo(p);
+  if (uWind < 0.5) return base;
+  float above = uWaterY - p.y;                        // px above the shoreline
+  // trees: the crowns move, their bases do not
+  float treeBand = smoothstep(0.0, uCover.w * 0.06, above) * (1.0 - smoothstep(uCover.w * 0.16, uCover.w * 0.26, above));
+  float sway = sin(uTime * 1.25 + p.x * 0.012 + noise(vec2(p.x * 0.004, uTime * 0.2)) * 3.0) * (0.55 + 0.45 * uGust)
+             + 0.5 * sin(uTime * 2.7 + p.x * 0.031);
+  float lean = (0.4 + 0.6 * uGust) * 0.6;            // the gust leans everything downwind
+  float dxTree = (sway * 0.9 + lean) * treeBand * min(above / (uCover.w * 0.12), 1.0) * uDpr;
+  // clouds: a slow warp drifting with the wind
+  float cloud = smoothstep(uCover.w * 0.14, uCover.w * 0.3, above);
+  vec2 cq = p / uCover.w * vec2(3.0, 5.0) - vec2(uTime * 0.012, 0.0);
+  vec2 warp = vec2(fbm(cq + vec2(0.0, uTime * 0.02)) - 0.5, fbm(cq + 7.3 - vec2(uTime * 0.015, 0.0)) - 0.5);
+  vec2 dCloud = (warp * vec2(9.0, 4.0) - vec2(uTime * 0.0, 0.0)) * cloud * uDpr;
+  vec2 sp = p - vec2(dxTree, 0.0) + dCloud;
+  sp.y = min(sp.y, uWaterY - 1.0);
+  return photo(sp);
 }
 
 void main() {
@@ -81,10 +135,13 @@ void main() {
   // ---------- emblem pose ----------
   float fall = uFall * uFall;                       // gravity: distance grows with t²
   float depth = clamp(uSplash * 0.25 + uSink * 0.75, 0.0, 1.0);
-  vec2 c = vec2(uRect.x, mix(uRect.y, uImpact.y, fall) + depth * uRect.w * 1.15);
+  // hovering at rest (the HTML emblem's bob, continued in WebGL), fading out as it falls
+  float hover = 1.0 - clamp(uFall * 3.0, 0.0, 1.0);
+  float bob = sin(uTime * 6.2831 / 4.2) * 5.0 * uDpr * hover;
+  vec2 c = vec2(uRect.x, mix(uRect.y - bob, uImpact.y, fall) + depth * uRect.w * 1.15);
   float scale = mix(1.0, 0.8, fall) * mix(1.0, 0.86, depth);
   vec2 halfE = uRect.zw * scale;
-  float ang = 0.16 * fall + 0.05 * depth;
+  float ang = 0.16 * fall + 0.05 * depth + 0.0175 * cos(uTime * 6.2831 / 4.2) * hover;
   mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
   float under = step(1.0, uFall);
   float speed = uFall < 1.0 ? uFall * 2.0 : 0.0;    // d(fall)/dt, for motion blur
@@ -112,10 +169,12 @@ void main() {
       // once in the water, what still sticks out is wet and darker
       ec *= mix(1.0, 0.72, under * depth);
       float fade = (1.0 - uDissolve) * (1.0 - under * smoothstep(0.4, 0.9, depth));
-      if (!water) { gl_FragColor = vec4(ec, 1.0) * e.a * fade; return; }
       outc = vec4(ec, 1.0) * e.a * fade;
-    } else if (!water) {
-      gl_FragColor = vec4(0.0);
+    }
+    if (!water) {
+      // the sky and trees (drawn here only when the wind moves them; else the HTML photo shows)
+      vec4 skyc = uWind > 0.5 ? vec4(skyAt(p), 1.0) : vec4(0.0);
+      gl_FragColor = outc + skyc * (1.0 - outc.a);
       return;
     }
   }
@@ -126,7 +185,10 @@ void main() {
   float base0 = lum(photo(p));
   float wet = smoothstep(0.05, 0.2, base0);          // bright = open water reflecting the sky; dark = mud
 
-  vec2 slope = windSlope(w, uTime) * (0.55 + 0.45 * wet) * 1.45;
+  float paw = catsPaw(w, uTime);
+  // stronger near the viewer, calmer far away (and no aliasing at the horizon)
+  float nearK = 1.0 - smoothstep(4.0, 26.0, w.y) * 0.8;
+  vec2 slope = windSlope(w, uTime, paw) * (0.5 + 0.5 * wet) * 1.45 * nearK;
   // impact ripples from the height field
   vec2 suv = (w - uDomain.xy) / uDomain.z * 0.5 + 0.5;
   float hgt = 0.0;
@@ -143,7 +205,8 @@ void main() {
   vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
 
   // refraction / reflection shift of the photograph's own water (nearer = bigger shift)
-  vec2 off = vec2(n.x, -n.z) * dyPx * 0.55 * mix(0.3, 1.0, wet);
+  // the mud clumps are solid: only the open water moves
+  vec2 off = vec2(n.x, -n.z) * dyPx * 0.55 * mix(0.12, 1.0, wet);
   vec2 sp = p + off;
   sp.y = max(sp.y, uWaterY + 1.0);
   vec3 col = photo(sp);
@@ -152,9 +215,15 @@ void main() {
   vec2 rp = vec2(p.x + off.x * 1.4, 2.0 * uWaterY - p.y - off.y * 2.0);
   rp.y = clamp(rp.y, uCover.y + 2.0, uWaterY - 2.0);
   vec3 sky = photo(rp);
+  // inside a gust patch the wavelets face up and mirror the darker sky above the horizon glow
+  vec2 rpHigh = vec2(rp.x, max(uCover.y + 2.0, rp.y - uCover.w * 0.12));
+  vec3 skyHigh = photo(rpHigh);
+  float pawK = paw * (0.4 + 0.6 * uGust) * wet * uWind * nearK;
+  sky = mix(sky, skyHigh, pawK * 0.55);
   float tilt = length(slope);
   float fres = clamp(smoothstep(0.02, 0.3, tilt) * 0.7, 0.0, 0.7) * wet;
   col = mix(col, sky * 1.05, fres);
+  col *= 1.0 - pawK * 0.16;                           // the cat's paw darkens its streak
 
   // sun glints
   vec3 V = normalize(vec3(w.x, -1.0, w.y));

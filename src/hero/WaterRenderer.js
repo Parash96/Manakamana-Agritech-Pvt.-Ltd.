@@ -7,6 +7,7 @@ import particleFrag from './glsl/particle.frag.glsl?raw';
 import { phaseAt, PHASE_BOUNDS } from './phases.js';
 import { sceneLayout } from './scene.js';
 import { createSplash, splashState, landings, splashCount } from './splash.js';
+import { windState } from './wind.js';
 
 const SUN_COL = [1.0, 0.84, 0.6];
 const MAX_DROPS = 8;
@@ -407,6 +408,11 @@ export class WaterRenderer {
     gl.uniform1f(u.uDissolve, ph.dissolve);
     gl.uniform1f(u.uSoil, ph.soil);
     gl.uniform1f(u.uLite, this.lite ? 1 : 0);
+    const wind = windState((this.now() - this.t0) / 1000);
+    gl.uniform2f(u.uWindDir, wind.dir[0], wind.dir[1]);
+    gl.uniform1f(u.uGust, wind.gust);
+    gl.uniform1f(u.uWind, wind.strength);
+    gl.uniform1f(u.uDpr, d);
     const bind = (unit, tex, name) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, tex);
