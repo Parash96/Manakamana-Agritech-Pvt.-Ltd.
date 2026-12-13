@@ -192,3 +192,113 @@ html.lenis, html.lenis body { height: auto; }
 
 /* The before/after range input is invisible (it covers the photo); show its focus on the frame. */
 .before-after:has(.before-after-range:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+
+/* ---------- Product ring (ProductRing.jsx; adapted from the Flora Farm CategoryRing) ----------
+   Server HTML / reduced motion: a grid of cards. data-mode="ring": a one-screen 3D stage that
+   wheel / swipe / arrow keys turn one card at a time. */
+.ring-photo { aspect-ratio: 16 / 10; }
+.ring-photo-tall { aspect-ratio: 4 / 3; }
+.ring-list, .ring-dots { display: none; }
+.ring-glow { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(55% 60% at 66% 52%, rgb(109 190 69 / .18), transparent 70%), radial-gradient(40% 40% at 8% 92%, rgb(242 106 33 / .10), transparent 70%); }
+.product-ring[data-mode="ring"] .ring-stage { position: relative; height: 100svh; min-height: 40rem; overflow: hidden; overflow: clip; }
+.product-ring[data-mode="ring"] .ring-layout {
+  position: relative; height: 100%; display: grid; grid-template-columns: minmax(15rem, .8fr) 2.2fr; align-items: center; gap: 2rem;
+  padding-top: 5.75rem; padding-bottom: 2rem;
+}
+.product-ring[data-mode="ring"] .ring-intro { margin: 0; position: relative; z-index: 2; }
+.product-ring[data-mode="ring"] .ring-heading { font-size: clamp(2rem, 3.2vw, 3.1rem); }
+.product-ring[data-mode="ring"] .ring-lead { max-width: 19rem; font-size: 1rem; }
+.product-ring[data-mode="ring"] .ring-list { display: flex; flex-direction: column; gap: .15rem; margin-top: 2rem; }
+.ring-item { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .6rem; text-align: left; font-size: .98rem; color: rgb(244 237 230 / .62); transition: color .3s, transform .45s var(--ease-out-soft); }
+.ring-item:hover { color: var(--color-ground); }
+.ring-arrow { color: var(--color-leaf-light); opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .45s var(--ease-out-soft); }
+.ring-item[data-on="1"] { color: var(--color-ground); transform: translateX(4px); }
+.ring-item[data-on="1"] .ring-arrow { opacity: 1; transform: none; }
+.product-ring[data-mode="ring"] .ring-view { position: relative; height: 100%; touch-action: pan-y; perspective: 1600px; perspective-origin: 50% 45%; }
+.product-ring[data-mode="ring"] .ring-cards { display: block; position: absolute; inset: 0; transform-style: preserve-3d; }
+.product-ring[data-mode="ring"] .ring-cell {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; transform-style: preserve-3d;
+  width: min(25rem, 30vw); height: min(39rem, calc(100svh - 8.5rem));
+}
+.product-ring[data-mode="ring"] .ring-cards, .product-ring[data-mode="ring"] .ring-cell { pointer-events: none; }
+.product-ring[data-mode="ring"] .ring-card { pointer-events: auto; backface-visibility: hidden; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .7); }
+.product-ring[data-mode="ring"] .ring-card[data-front="0"] { cursor: pointer; }
+.product-ring[data-mode="ring"] .ring-card[data-front="0"] * { pointer-events: none; }
+.product-ring.is-turning .ring-card { will-change: transform, opacity; }
+.product-ring[data-mode="ring"] .ring-photo { aspect-ratio: auto; height: 38%; flex: none; }
+@media (max-width: 1023px) and (min-width: 768px) {
+  .product-ring[data-mode="ring"] .ring-layout { grid-template-columns: minmax(13rem, .8fr) 1.6fr; }
+  .product-ring[data-mode="ring"] .ring-cell { width: min(24rem, 42vw); }
+}
+@media (max-width: 767px) {
+  .product-ring[data-mode="ring"] .ring-layout { display: flex; flex-direction: column; gap: .75rem; padding-top: 5.25rem; padding-bottom: 1.25rem; }
+  .product-ring[data-mode="ring"] .ring-intro { width: 100%; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1rem; }
+  .product-ring[data-mode="ring"] .ring-intro > p:first-child { width: 100%; }
+  .product-ring[data-mode="ring"] .ring-heading { font-size: clamp(1.6rem, 7vw, 2.1rem); margin-top: 0; }
+  .product-ring[data-mode="ring"] .ring-lead, .product-ring[data-mode="ring"] .ring-list { display: none; }
+  .product-ring[data-mode="ring"] .ring-dots { display: flex; gap: .1rem; }
+  .product-ring[data-mode="ring"] .ring-view { flex: 1; width: 100%; perspective: 1000px; }
+  .product-ring[data-mode="ring"] .ring-cell { width: min(82vw, 22rem); height: min(36rem, calc(100% - .5rem)); }
+  .product-ring[data-mode="ring"] .ring-photo { height: 34%; }
+}
+.ring-dot { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.ring-dot::before { content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: rgb(244 237 230 / .4); transition: background-color .3s, transform .4s var(--ease-out-soft); }
+.ring-dot[data-on="1"]::before { background: var(--color-leaf-light); transform: scale(1.5); }
+.ring-card .product-img { transition: transform .8s var(--ease-out-soft); }
+.ring-card:hover .product-img { transform: scale(1.03); }
+
+/* underline that draws in on hover */
+.link-draw { background: linear-gradient(currentColor, currentColor) 0 calc(100% - .55rem) / 0 1.5px no-repeat; transition: background-size .35s var(--ease-out-soft); }
+.link-draw:hover, .link-draw:focus-visible { background-size: calc(100% - 1.25rem) 1.5px; }
+
+/* ---------- Cart: drawer, status bar, pill ---------- */
+.is-drawer .modal-panel { animation: drawer-in .45s var(--ease-out-soft); }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+.cart-bar-slot { --wrap-pad: calc(max(0px, (100vw - 78rem) / 2) + clamp(1.25rem, 4vw, 2.5rem)); }
+.cart-bar, .cart-pill { animation: bar-in .5s var(--ease-out-soft); }
+@keyframes bar-in { from { opacity: 0; transform: translateY(-10px); } }
+.cart-bar.is-pulsing, .cart-pill.is-pulsing { animation: bar-pulse .9s var(--ease-out-soft); }
+@keyframes bar-pulse { 0% { box-shadow: 0 0 0 0 rgb(142 208 106 / .7); transform: scale(1); } 30% { transform: scale(1.03); } 100% { box-shadow: 0 0 0 18px rgb(142 208 106 / 0); transform: scale(1); } }
+.cart-count { animation: count-pop .45s var(--ease-out-soft); }
+@keyframes count-pop { from { transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-drawer .modal-panel, .cart-bar, .cart-pill, .cart-bar.is-pulsing, .cart-pill.is-pulsing, .cart-count { animation: none; }
+  .ring-card .product-img, .link-draw { transition: none; }
+}
+
+/* ---------- Site-wide background layer (Ambient.jsx) ----------
+   Fixed, above section backgrounds, below their content: every section's .wrap (and the hero
+   copy) is lifted to z-index 1. */
+.ambient-layer { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.ambient-layer[data-on] { opacity: 1; }
+@layer base {
+  main > section .wrap, footer .wrap { position: relative; z-index: 1; }
+}
+
+/* ---------- Seed cursor (Cursor.jsx; fine pointers only, never under reduced motion) ---------- */
+html.has-cursor[data-cursor-visible="1"], html.has-cursor[data-cursor-visible="1"] * { cursor: none; }
+html.has-cursor :is(input:not([type="range"]), textarea, select, iframe, [contenteditable]) { cursor: auto !important; }
+html.has-cursor :is(input[type="range"]) { cursor: none !important; }
+.seed-cursor { position: fixed; inset: 0; z-index: 120; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+html[data-cursor-visible="1"] .seed-cursor { opacity: 1; }
+.seed-box { position: fixed; top: 0; left: 0; width: 0; height: 0; will-change: transform; }
+.seed-scale { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; transform: scale(.8); transition: transform .45s var(--ease-out-soft), opacity .2s; }
+.seed-svg { display: block; overflow: visible; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
+.seed-sprout { transform-origin: 0 -2px; transform: scale(0); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.seed-leaf { transform-origin: 0 -12px; transform: rotate(0deg) scale(.4); transition: transform .55s cubic-bezier(.34, 1.56, .64, 1) .08s; }
+.seed-box[data-state="hover"] .seed-scale { transform: scale(1.05); }
+.seed-box[data-state="hover"] .seed-sprout { transform: scale(1); }
+.seed-box[data-state="hover"] .seed-leaf-l { transform: rotate(-8deg) scale(1); }
+.seed-box[data-state="hover"] .seed-leaf-r { transform: rotate(8deg) scale(1); }
+.seed-box.is-down .seed-scale { transform: scale(.7, .55); transition-duration: .12s; }
+.seed-box[data-state="native"] .seed-scale, .seed-box[data-state="native"] .seed-drag { opacity: 0; }
+.seed-drag { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .35s var(--ease-out-soft); }
+.seed-box[data-state="drag"] .seed-drag { opacity: 1; transform: scale(1); }
+.seed-box[data-state="drag"] .seed-scale { transform: scale(.55); }
+.seed-box[data-state="drag"].is-down .seed-drag { transform: scale(.88); }
+.seed-ripple { position: fixed; top: 0; left: 0; width: 0; height: 0; }
+.seed-ripple::before { content: ""; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--color-leaf); opacity: 0; transform: scale(.2); }
+.seed-ripple.is-on::before { animation: seed-ripple .6s var(--ease-out-soft) forwards; }
+@keyframes seed-ripple { 0% { opacity: .8; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .seed-cursor, .ambient-layer { display: none; } }

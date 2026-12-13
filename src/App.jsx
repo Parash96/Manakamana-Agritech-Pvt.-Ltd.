@@ -12,12 +12,18 @@ import Solution from './sections/Solution.jsx';
 import Features from './sections/Features.jsx';
 import About from './sections/About.jsx';
 import WhyOrganic from './sections/WhyOrganic.jsx';
-import Products from './sections/Products.jsx';
+import ProductRing from './sections/ProductRing.jsx';
 import Gallery from './sections/Gallery.jsx';
 import Contact from './sections/Contact.jsx';
 import Testimonials from './sections/Testimonials.jsx';
 import FinalCta from './sections/FinalCta.jsx';
 import ChatWidget from './chat/ChatWidget.jsx';
+import { CartProvider } from './cart/CartProvider.jsx';
+import CartDrawer from './cart/CartDrawer.jsx';
+import CartBar from './cart/CartBar.jsx';
+import Checkout from './cart/Checkout.jsx';
+import Ambient from './motion/Ambient.jsx';
+import Cursor from './motion/Cursor.jsx';
 
 /** The whole one-page site. `lang` comes from the URL (/ = en, /ne/ = ne). */
 export default function App({ lang = typeof window !== 'undefined' ? langFromPath(window.location.pathname) : 'en' }) {
@@ -25,14 +31,15 @@ export default function App({ lang = typeof window !== 'undefined' ? langFromPat
   useEffect(() => initRipples(), []);
   return (
     <I18nProvider lang={lang}>
+      <CartProvider>
       <a href="#products" className="skip-link">{t(site.nav.skipToContent, lang)}</a>
       <Header />
       <main id="main">
         <Hero />
+        <ProductRing />
         <Problem />
         <Solution />
         <Features />
-        <Products />
         <About />
         <WhyOrganic />
         <Gallery />
@@ -41,7 +48,13 @@ export default function App({ lang = typeof window !== 'undefined' ? langFromPat
         <Contact />
       </main>
       <Footer />
+      <Ambient />
+      <CartBar />
+      <CartDrawer />
+      <Checkout />
       <ChatWidget />
+      <Cursor />
+      </CartProvider>
     </I18nProvider>
   );
 }

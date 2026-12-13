@@ -90,4 +90,13 @@ describe('cursor gating', () => {
     expect(cursorStateFor($('p'))).toBe('idle');
     expect(cursorStateFor(null)).toBe('idle');
   });
+
+  it('a range slider inside a drag area drags; buttons inside a drag area (the ring) still sprout', () => {
+    document.body.innerHTML = `
+      <div data-cursor="drag"><input type="range" id="r"><button id="btn"><span id="bs">Add</span></button><p id="txt">card</p></div>`;
+    const $ = (id) => document.getElementById(id);
+    expect(cursorStateFor($('r'))).toBe('drag');
+    expect(cursorStateFor($('bs'))).toBe('hover');
+    expect(cursorStateFor($('txt'))).toBe('drag');
+  });
 });
