@@ -32,15 +32,15 @@ export default function CartLines({ editable = true }) {
               {editable ? (
                 <div className="mt-2 flex items-center gap-2">
                   <div className="flex h-10 items-center rounded-full ring-1 ring-line">
-                    <button type="button" onClick={() => (l.qty > 1 ? setQty(l.productId, l.packKey, l.qty - 1) : remove(l.productId, l.packKey))} className="grid h-10 w-10 place-items-center rounded-full hover:bg-ground" aria-label={t(c.decrease, { name })}>
+                    <button type="button" onClick={() => (l.qty > 1 ? setQty(l.productId, l.packKey, l.qty - 1) : remove(l.productId, l.packKey))} className="relative grid h-10 w-10 place-items-center rounded-full after:absolute after:-inset-0.5 after:content-[''] hover:bg-ground" aria-label={t(c.decrease, { name })}>
                       <Minus className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <span className="min-w-7 text-center text-sm tabular-nums" aria-label={`${t(c.quantity)} ${formatNumber(l.qty, lang)}`}>{formatNumber(l.qty, lang)}</span>
-                    <button type="button" onClick={() => setQty(l.productId, l.packKey, l.qty + 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-ground" aria-label={t(c.increase, { name })}>
+                    <button type="button" onClick={() => setQty(l.productId, l.packKey, l.qty + 1)} className="relative grid h-10 w-10 place-items-center rounded-full after:absolute after:-inset-0.5 after:content-[''] hover:bg-ground" aria-label={t(c.increase, { name })}>
                       <Plus className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
-                  <button type="button" onClick={() => remove(l.productId, l.packKey)} className="grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-ground hover:text-soil" aria-label={t(c.remove, { name })}>
+                  <button type="button" onClick={() => remove(l.productId, l.packKey)} className="relative grid h-10 w-10 place-items-center rounded-full text-muted after:absolute after:-inset-0.5 after:content-[''] hover:bg-ground hover:text-soil" aria-label={t(c.remove, { name })}>
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
