@@ -24,7 +24,7 @@ export default function ProductModal({ product: p, onClose }) {
         <div className="modal-photo aspect-[4/3] overflow-hidden bg-ground md:aspect-auto md:min-h-full">
           <Img name={p.image} sizes="(min-width: 768px) 45vw, 100vw" className={`modal-img h-full w-full ${p.imageFit === 'contain' ? 'bg-[#E6E7E3] object-contain' : 'object-cover'}`} />
         </div>
-        <div className="p-7 md:p-10">
+        <div className="min-w-0 p-7 md:p-10">
           <p className="text-sm font-semibold tracking-wide text-soil">{t(p.brandName)}</p>
           <h2 id={titleId} className="mt-2 text-[clamp(1.9rem,4vw,2.75rem)] font-bold text-primary">{t(p.name)}</h2>
           <p className="mt-4 leading-relaxed text-ink">{t(p.description)}</p>
