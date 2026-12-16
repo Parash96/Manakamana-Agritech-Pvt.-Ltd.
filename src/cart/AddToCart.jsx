@@ -39,7 +39,7 @@ export default function AddToCart({ product, compact = false, onAdded, tone = 'l
               id={`${id}-pack`}
               value={opt.key}
               onChange={(e) => setPackKey(e.target.value)}
-              className={`h-11 w-full rounded-full px-3 text-sm font-medium ring-1 ${field}`}
+              className={`h-11 w-full rounded-full px-3 text-base font-medium ring-1 lg:text-sm ${field}`}
             >
               {options.map((o) => (
                 <option key={o.key} value={o.key}>{t(o.label)}</option>
