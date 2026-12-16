@@ -10,7 +10,9 @@
     "test": "vitest src",
     "images": "node scripts/images.mjs",
     "test:build": "TEST_BUILD=1 vitest --run --environment node scripts/__tests__",
-    "emblem": "node scripts/build-emblem.mjs"
+    "emblem": "node scripts/build-emblem.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "cf:preview": "npm run build && wrangler dev"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -33,6 +35,7 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }
