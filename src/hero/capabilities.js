@@ -18,6 +18,17 @@ export function isSoftwareRenderer(renderer) {
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer || '');
 }
 
+/**
+ * Chrome and Safari mask RENDERER as a generic string ("WebKit WebGL"), so only then ask the
+ * (deprecated in Firefox) WEBGL_debug_renderer_info extension for the real name.
+ */
+export function glIsSoftware(gl) {
+  const renderer = String(gl.getParameter(gl.RENDERER) ?? '');
+  if (renderer && !/^(webkit webgl|mozilla|generic)/i.test(renderer)) return isSoftwareRenderer(renderer);
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return isSoftwareRenderer(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : renderer);
+}
+
 /** Read the real capabilities in a browser (safe on the server: returns static). */
 export function detectHeroMode() {
   if (typeof window === 'undefined') return 'static';
@@ -29,8 +40,7 @@ export function detectHeroMode() {
     const gl = c.getContext('webgl');
     webgl = !!gl;
     if (gl) {
-      const info = gl.getExtension('WEBGL_debug_renderer_info');
-      softwareGL = isSoftwareRenderer(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      softwareGL = glIsSoftware(gl);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   } catch {
