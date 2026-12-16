@@ -333,10 +333,10 @@ function ProductCard({ p, onDetails }) {
       <div className="ring-photo sheen relative overflow-hidden bg-ground">
         <Img name={p.image} sizes="(min-width: 768px) 30rem, 85vw" className={`product-img h-full w-full ${p.imageFit === 'contain' ? 'bg-[#E6E7E3] object-contain' : 'object-cover'}`} />
       </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className="ring-body flex flex-1 flex-col p-5 sm:p-6">
         <p className="text-xs font-semibold tracking-wide text-soil">{t(p.brandName)}</p>
         <h3 id={`ring-${p.id}-title`} className="mt-1 text-[1.45rem] leading-tight font-semibold text-primary">{t(p.name)}</h3>
-        <p className="mt-1.5 line-clamp-2 text-[0.95rem] text-muted">{t(p.short)}</p>
+        <p className="ring-short mt-1.5 line-clamp-2 text-[0.95rem] text-muted">{t(p.short)}</p>
         <button type="button" onClick={onDetails} className="link-draw mt-2 inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-primary">
           {t(s.viewDetails)}<span className="sr-only">: {t(p.name)}</span>
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

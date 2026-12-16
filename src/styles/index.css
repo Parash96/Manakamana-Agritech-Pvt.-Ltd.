@@ -225,7 +225,7 @@ html.lenis, html.lenis body { height: auto; }
   width: min(25rem, 30vw); height: min(39rem, calc(100svh - 8.5rem));
 }
 .product-ring[data-mode="ring"] .ring-cards, .product-ring[data-mode="ring"] .ring-cell { pointer-events: none; }
-.product-ring[data-mode="ring"] .ring-card { pointer-events: auto; backface-visibility: hidden; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .7); }
+.product-ring[data-mode="ring"] .ring-card { container-type: size; pointer-events: auto; backface-visibility: hidden; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .7); }
 .product-ring[data-mode="ring"] .ring-card[data-front="0"] { cursor: pointer; }
 .product-ring[data-mode="ring"] .ring-card[data-front="0"] * { pointer-events: none; }
 .product-ring.is-turning .ring-card { will-change: transform, opacity; }
@@ -244,6 +244,18 @@ html.lenis, html.lenis body { height: auto; }
   .product-ring[data-mode="ring"] .ring-view { flex: 1; width: 100%; perspective: 1000px; }
   .product-ring[data-mode="ring"] .ring-cell { width: min(82vw, 22rem); height: min(36rem, calc(100% - .5rem)); }
   .product-ring[data-mode="ring"] .ring-photo { height: 34%; }
+}
+/* Short phones: the ring card is a fixed height inside a one-screen stage, so compact its content
+   (shorter photo, no teaser line, tighter padding) rather than touch the stage. Keyed to the card's
+   own height (container query), so taller cards and the grid / reduced-motion layout are untouched. */
+@container (max-height: 27rem) {
+  .product-ring[data-mode="ring"] .ring-photo { height: 20%; }
+  .product-ring[data-mode="ring"] .ring-body { padding: .875rem 1rem; }
+  .product-ring[data-mode="ring"] .ring-short { display: none; }
+  .product-ring[data-mode="ring"] .ring-body h3 { margin-top: .125rem; font-size: 1.3rem; }
+  .product-ring[data-mode="ring"] .ring-body .atc > div:last-child { margin-top: .5rem; }
+  .product-ring[data-mode="ring"] .ring-body .link-draw { margin-top: 0; }
+  .product-ring[data-mode="ring"] .ring-body > div.mt-auto { padding-top: 0; }
 }
 .ring-dot { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
 .ring-dot::before { content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: rgb(244 237 230 / .4); transition: background-color .3s, transform .4s var(--ease-out-soft); }
